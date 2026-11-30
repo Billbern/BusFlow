@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useOutstandingInvoices } from '@/lib/query/hooks';
 import { useCustomers } from '@/lib/query/hooks';
@@ -82,6 +82,12 @@ export function Dashboard() {
             <div>
               <p className="text-sm text-muted-foreground">{t('dashboard.this_month')}</p>
               <p className="text-3xl font-bold"><Money cents={0} /></p>
+              <p className="text-xs text-muted-foreground">₵0.00 this month</p>
+            </div>
+            <div className="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
+              <Package className="w-6 h-6 text-green-600" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -111,6 +117,18 @@ export function Dashboard() {
           <div className="flex items-center justify-between mb-4">
             <span className="text-muted-foreground text-sm">{t('documents.create_receipt')}</span>
             <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          </div>
+          <div className="flex items-end gap-1">
+            <span className="text-2xl font-bold"><Money cents={0} /></span>
+          </div>
+        </div>
+        <div className="bg-card border border-border rounded-lg p-5 hover:bg-accent cursor-pointer transition-colors group" onClick={() => navigate('/documents/new?type=quotation')}>
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-muted-foreground text-sm">{t('documents.create_quote')}</span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          </div>
+          <div className="flex items-end gap-1">
+            <span className="text-2xl font-bold"><Money cents={0} /></span>
           </div>
         </div>
       </div>
@@ -154,24 +172,3 @@ export function Dashboard() {
     </div>
   );
 }
-          <div className="flex items-end gap-1">
-            <span className="text-2xl font-bold"><Money cents={0} /></span>
-          </div>
-        </div>
-        <div className="bg-card border border-border rounded-lg p-5 hover:bg-accent cursor-pointer transition-colors group" onClick={() => navigate('/documents/new?type=quotation')}>
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-muted-foreground text-sm">{t('documents.create_quote')}</span>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-          </div>
-          <div className="flex items-end gap-1">
-            <span className="text-2xl font-bold"><Money cents={0} /></span>
-          </div>
-        </div>
-              <p className="text-xs text-muted-foreground">₵0.00 this month</p>
-            </div>
-            <div className="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
-              <Package className="w-6 h-6 text-green-600" />
-            </div>
-          </div>
-        </div>
-        </div>

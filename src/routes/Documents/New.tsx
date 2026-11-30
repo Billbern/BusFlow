@@ -52,7 +52,7 @@ export function DocumentNew() {
   const issueDoc = useIssueDocument();
 
   const [docType, setDocType] = useState(params.type || 'invoice');
-  const [lineItems, setLineItems] = useState<LineItemForm[]>([
+  const [lineItems, setLineItems] = useState<LineItemForm>([
     { description: '', qty: 1, unit_price_cents: 0, line_disc_pct: 0, line_tax_rate: 0 },
   ]);
 
@@ -92,6 +92,30 @@ export function DocumentNew() {
   const tax = lineItems.reduce((sum, li) => sum + (li.qty * li.unit_price_cents * (1 - li.line_disc_pct / 100) * li.line_tax_rate) / 100, 0);
   const total = subtotal - discount + tax;
 
+  const onSubmit = async (data: z.infer<typeof documentSchema>) => {
+    const result = await createDoc.mutateAsync(data as any);
+    if (result.ok && result.data) {
+      navigate(`/documents/${result.data.id}`);
+    }
+  };
+
+  const onIssue = async () => {
+    const result = await createDoc.mutateAsync(form.getValues() as any);
+    if (result.ok && result.data) {
+      await issueDoc.mutateAsync({ document_id: result.data.id });
+      navigate(`/documents/${result.data.id}`);
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <Link to="/documents" className="flex items-center gap-2 text-primary hover:underline">
+          <ArrowLeft className="w-4 h-4" /> {t('common.back')}
+        </Link>
+        <h1 className="text-xl font-bold">{t('document_form.new_document')}</h1>
+      </div>
+
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="md:col-span-2">
@@ -117,6 +141,20 @@ export function DocumentNew() {
             >
               <option value="">{t('document_form.select_customer')}</option>
               {customers?.data?.map((c: any) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">{t('document_form.issue_date')}</label>
+            <Input type="date" value={form.watch('issue_date')} onChange={(e) => form.setValue('issue_date', e.target.value)} />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">{t('document_form.due_date')}</label>
+            <Input type="date" value={form.watch('due_date') || ''} onChange={(e) => form.setValue('due_date', e.target.value || undefined)} />
+          </div>
+        </div>
+
         <div className="border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold">{t('document_form.line_items')}</h3>
@@ -203,7 +241,7 @@ export function DocumentNew() {
         </div>
 
         <div className="flex justify-end gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={() => form.handleSubmit(onSubmit)()}>
+          <Button type="submit" variant="outline">
             <Save className="w-4 h-4 mr-2" /> {t('document_form.save_draft')}
           </Button>
           <Button type="submit">
@@ -215,39 +253,3 @@ export function DocumentNew() {
     </div>
   );
 }
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">{t('document_form.issue_date')}</label>
-            <Input type="date" value={form.watch('issue_date')} onChange={(e) => form.setValue('issue_date', e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">{t('document_form.due_date')}</label>
-            <Input type="date" value={form.watch('due_date') || ''} onChange={(e) => form.setValue('due_date', e.target.value || undefined)} />
-          </div>
-        </div>
-  const onSubmit = async (data: z.infer<typeof documentSchema>) => {
-    const result = await createDoc.mutateAsync(data as any);
-    if (result.ok && result.data) {
-      navigate(`/documents/${result.data.id}`);
-    }
-  };
-
-  const onIssue = async () => {
-    const result = await createDoc.mutateAsync(form.getValues() as any);
-    if (result.ok && result.data) {
-      await issueDoc.mutateAsync({ document_id: result.data.id });
-      navigate(`/documents/${result.data.id}`);
-    }
-  };
-
-  return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <Link to="/documents" className="flex items-center gap-2 text-primary hover:underline">
-          <ArrowLeft className="w-4 h-4" /> {t('common.back')}
-        </Link>
-        <h1 className="text-xl font-bold">{t('document_form.new_document')}</h1>
-      </div>

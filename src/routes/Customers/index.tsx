@@ -40,9 +40,7 @@ export function CustomersList() {
         />
       </div>
 
-      {filtered.length === 0 ? (
-        <CustomersEmpty onCreate={() => navigate('/customers/new')} />
-      ) : (
+      {filtered.length > 0 ? (
         <div className="bg-card border border-border rounded-lg overflow-hidden">
           <table className="w-full text-left">
             <thead>
@@ -62,16 +60,16 @@ export function CustomersList() {
                   <td className="p-4 text-sm text-muted-foreground">{c.email || '-'}</td>
                   <td className="p-4 text-right font-medium"><Money cents={c.balance_cents || 0} /></td>
                   <td className="p-4">
-                    <Link to={`/customers/${c.id}`} className="text-sm text-primary hover:underline">
-                      {t('common.view')}
-                    </Link>
+                    <Link to={`/customers/${c.id}`} className="text-sm text-primary hover:underline">{t('common.view')}</Link>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      ) : (
+        <CustomersEmpty onCreate={() => navigate('/customers/new')} />
+      )}
     </div>
   );
 }

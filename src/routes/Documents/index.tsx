@@ -47,9 +47,7 @@ export function DocumentsList() {
         />
       </div>
 
-      {filtered.length === 0 ? (
-        <DocumentsEmpty onCreate={() => navigate('/documents/new?type=invoice')} />
-      ) : (
+      {filtered.length > 0 ? (
         <div className="bg-card border border-border rounded-lg overflow-hidden">
           <table className="w-full text-left">
             <thead>
@@ -77,16 +75,16 @@ export function DocumentsList() {
                   <td className="p-4 text-sm text-right font-medium text-destructive"><Money cents={doc.outstanding_cents} /></td>
                   <td className="p-4"><StatusPill status={doc.status} /></td>
                   <td className="p-4">
-                    <Link to={`/documents/${doc.id}`} className="text-sm text-primary hover:underline">
-                      {t('common.view')}
-                    </Link>
+                    <Link to={`/documents/${doc.id}`} className="text-sm text-primary hover:underline">{t('common.view')}</Link>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      ) : (
+        <DocumentsEmpty onCreate={() => navigate('/documents/new?type=invoice')} />
+      )}
     </div>
   );
 }

@@ -87,6 +87,18 @@ export function DocumentView() {
                 className="flex-1"
               />
               <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+                className="border border-input rounded-md px-3 py-2 bg-background text-sm"
+              >
+                <option value="cash">Cash</option>
+                <option value="card">Card</option>
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="mobile_money">Mobile Money</option>
+              </select>
+              <Button onClick={() => {}}>Post</Button>
+            </div>
+          </div>
         )}
       </div>
 
@@ -195,16 +207,3 @@ export function DocumentView() {
     </div>
   );
 }
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className="border border-input rounded-md px-3 py-2 bg-background text-sm"
-              >
-                <option value="cash">Cash</option>
-                <option value="card">Card</option>
-                <option value="bank_transfer">Bank Transfer</option>
-                <option value="mobile_money">Mobile Money</option>
-              </select>
-              <Button onClick={() => {}}>Post</Button>
-            </div>
-          </div>
-        )}
