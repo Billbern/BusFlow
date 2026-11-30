@@ -186,7 +186,7 @@ fn parse_utc(s: &str) -> Result<UtcTimestamp, DomainError> {
         .map_err(|_| DomainError::Validation(format!("Invalid timestamp: {s}")))
 }
 
-fn document_to_dto(
+pub fn document_to_dto(
     doc: &crate::domain::entities::Document,
     _customer_name: Option<String>,
     _line_items: Option<Vec<crate::domain::entities::line_item::LineItem>>,

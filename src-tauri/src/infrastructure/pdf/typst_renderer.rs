@@ -185,7 +185,7 @@ fn pdf_string(s: String) -> String {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
-            c if c as u32 < 0x20 => out.push_str(&format!("\\{:03o}", c as u32)),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\{:03o}", c as u32)),
             c => out.push(c),
         }
     }

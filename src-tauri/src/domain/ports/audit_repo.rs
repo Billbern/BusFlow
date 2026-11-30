@@ -19,7 +19,7 @@ pub struct AuditRecord {
 }
 
 #[async_trait]
-pub trait AuditRepository: Send + Sync {
+pub trait AuditRepository: Send {
     /// Records a document domain event into the append-only audit log.
     async fn record_document_event(
         &mut self,

@@ -1,10 +1,18 @@
+pub mod audit_repo;
+pub mod backup_service;
+pub mod pdf_service;
+pub mod document_repo;
+
+pub use audit_repo::AuditRepository;
+pub use document_repo::DocumentRepository;
+
 use crate::domain::entities::{Customer, Payment, Product, StockMovement};
 use crate::domain::errors::DomainError;
 use crate::domain::value_objects::{MovementType, PaymentMethod, PrefixedId};
 use async_trait::async_trait;
 
 #[async_trait]
-pub trait CustomerRepository: Send + Sync {
+pub trait CustomerRepository: Send {
     async fn find_by_id(&self, id: &str) -> Result<Option<Customer>, DomainError>;
     async fn find_walkin(&self, business_id: &str) -> Result<Option<Customer>, DomainError>;
     async fn save(&mut self, customer: &mut Customer) -> Result<(), DomainError>;
@@ -19,7 +27,7 @@ pub trait CustomerRepository: Send + Sync {
 }
 
 #[async_trait]
-pub trait ProductRepository: Send + Sync {
+pub trait ProductRepository: Send {
     async fn find_by_id(&self, id: &str) -> Result<Option<Product>, DomainError>;
     async fn save(&mut self, product: &mut Product) -> Result<(), DomainError>;
     async fn list_for_business(
@@ -34,7 +42,7 @@ pub trait ProductRepository: Send + Sync {
 }
 
 #[async_trait]
-pub trait PaymentRepository: Send + Sync {
+pub trait PaymentRepository: Send {
     async fn find_by_id(&self, id: &str) -> Result<Option<Payment>, DomainError>;
     async fn save(&mut self, payment: &mut Payment) -> Result<(), DomainError>;
     async fn list_for_document(
@@ -53,7 +61,7 @@ pub trait PaymentRepository: Send + Sync {
 }
 
 #[async_trait]
-pub trait StockMovementRepository: Send + Sync {
+pub trait StockMovementRepository: Send {
     async fn find_by_id(&self, id: &str) -> Result<Option<StockMovement>, DomainError>;
     async fn save(&mut self, movement: &mut StockMovement) -> Result<(), DomainError>;
     async fn list_for_product(
@@ -69,4 +77,9 @@ pub trait StockMovementRepository: Send + Sync {
     ) -> Result<Vec<StockMovement>, DomainError>;
     async fn reverse(&mut self, id: &str, reason: String, reversal_id: &str)
         -> Result<(), DomainError>;
+    async fn product_trace(
+        &self,
+        business_id: &str,
+        product_id: &str,
+    ) -> Result<Vec<crate::application::dtos::ProductTraceEventDto>, DomainError>;
 }

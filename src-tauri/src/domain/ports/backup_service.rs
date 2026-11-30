@@ -2,7 +2,7 @@ use crate::domain::errors::DomainError;
 use async_trait::async_trait;
 
 #[async_trait]
-pub trait BackupService: Send + Sync {
+pub trait BackupService: Send {
     async fn create_backup(
         &self,
         passphrase: &str,

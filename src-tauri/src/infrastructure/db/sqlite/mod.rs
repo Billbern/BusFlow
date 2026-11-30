@@ -2,7 +2,6 @@ pub mod models;
 pub mod mappers;
 pub mod repositories;
 pub mod uow;
-pub mod migrations;
 
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use std::time::Duration;

@@ -7,11 +7,11 @@ use crate::domain::value_objects::{
 };
 use crate::infrastructure::db::sqlite::models::*;
 
-fn parse_prefixed_id(s: &str) -> Result<PrefixedId, DomainError> {
+pub fn parse_prefixed_id(s: &str) -> Result<PrefixedId, DomainError> {
     PrefixedId::parse(s)
 }
 
-fn parse_utc(s: &str) -> Result<UtcTimestamp, DomainError> {
+pub fn parse_utc(s: &str) -> Result<UtcTimestamp, DomainError> {
     chrono::DateTime::parse_from_rfc3339(s)
         .map(|dt| UtcTimestamp(dt.with_timezone(&chrono::Utc)))
         .map_err(|_| DomainError::Validation(format!("Invalid timestamp: {s}")))

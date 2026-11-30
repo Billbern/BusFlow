@@ -52,7 +52,9 @@ impl IssueDocumentService {
         tx.flush_document_events(&doc).await?;
         tx.commit().await?;
 
-        Ok(document_to_dto(&doc, None, None, None, None))
+        Ok(crate::application::services::document_service::document_to_dto(
+            &doc, None, None, None, None,
+        ))
     }
 }
 
@@ -161,11 +163,5 @@ impl PostPaymentService {
         tx.commit().await?;
 
         Ok(())
-    }
-}
-
-impl From<DomainError> for Box<dyn std::error::Error + Send + Sync> {
-    fn from(e: DomainError) -> Self {
-        Box::new(e)
     }
 }
