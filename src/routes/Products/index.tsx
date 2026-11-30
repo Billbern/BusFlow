@@ -40,9 +40,7 @@ export function ProductsList() {
         />
       </div>
 
-      {filtered.length === 0 ? (
-        <ProductsEmpty onCreate={() => navigate('/products/new')} />
-      ) : (
+      {filtered.length > 0 ? (
         <div className="bg-card border border-border rounded-lg overflow-hidden">
           <table className="w-full text-left">
             <thead>
@@ -72,16 +70,16 @@ export function ProductsList() {
                     </span>
                   </td>
                   <td className="p-4">
-                    <Link to={`/products/${p.id}/trace`} className="text-sm text-primary hover:underline">
-                      {t('common.view')}
-                    </Link>
+                    <Link to={`/products/${p.id}/trace`} className="text-sm text-primary hover:underline">{t('common.view')}</Link>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      ) : (
+        <ProductsEmpty onCreate={() => navigate('/products/new')} />
+      )}
     </div>
   );
 }
