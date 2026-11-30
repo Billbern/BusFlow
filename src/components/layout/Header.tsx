@@ -1,11 +1,10 @@
 import { useAppStore } from '@/lib/store/useAppStore';
-import { Menu, Sun, Moon, Monitor, Smartphone, Bell } from 'lucide-react';
+import { Menu, Sun, Moon, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/components/ui/utils';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function Header({ collapsed }: { collapsed: boolean }) {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const { theme, setTheme, setSidebarCollapsed } = useAppStore();
 
   const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);

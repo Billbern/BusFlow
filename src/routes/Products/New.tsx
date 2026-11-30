@@ -1,10 +1,9 @@
-import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCreateProduct } from '@/lib/query/hooks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ArrowLeft, Package, Save } from 'lucide-react';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -18,7 +17,7 @@ const schema = z.object({
 });
 
 export function ProductNew() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const createProduct = useCreateProduct();
 
@@ -82,3 +81,5 @@ export function ProductNew() {
     </div>
   );
 }
+
+

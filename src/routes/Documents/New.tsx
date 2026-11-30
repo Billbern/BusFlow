@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Plus, Minus, Save, Check, ArrowLeft, CreditCard, FileText, User, Package, Trash2 } from 'lucide-react';
 import { Money } from '@/components/common/Money';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 const lineItemSchema = z.object({
   description: z.string().min(1, 'Description required'),
@@ -42,7 +42,7 @@ interface LineItemForm {
 }
 
 export function DocumentNew() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const params = useParams();
   const { data: customers } = useCustomers();
@@ -253,3 +253,5 @@ export function DocumentNew() {
     </div>
   );
 }
+
+

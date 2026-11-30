@@ -1,14 +1,13 @@
-import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useProducts } from '@/lib/query/hooks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Package, Box } from 'lucide-react';
 import { ProductsEmpty } from '@/components/common/EmptyState';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function ProductsList() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const { data: products } = useProducts();
   const [search, setSearch] = React.useState('');
@@ -83,3 +82,6 @@ export function ProductsList() {
     </div>
   );
 }
+
+
+

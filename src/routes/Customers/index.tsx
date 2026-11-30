@@ -6,10 +6,10 @@ import { Input } from '@/components/ui/input';
 import { Search, Users, UserPlus } from 'lucide-react';
 import { Money } from '@/components/common/Money';
 import { CustomersEmpty } from '@/components/common/EmptyState';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function CustomersList() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const { data: customers } = useCustomers();
   const [search, setSearch] = React.useState('');
@@ -73,3 +73,6 @@ export function CustomersList() {
     </div>
   );
 }
+
+
+

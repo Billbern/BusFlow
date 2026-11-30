@@ -7,10 +7,10 @@ import { Search, CreditCard, FileText } from 'lucide-react';
 import { Money } from '@/components/common/Money';
 import { StatusPill } from '@/components/common/StatusPill';
 import { DocumentsEmpty } from '@/components/common/EmptyState';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function DocumentsList() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const { data: documents } = useDocuments();
   const [search, setSearch] = React.useState('');
@@ -88,3 +88,6 @@ export function DocumentsList() {
     </div>
   );
 }
+
+
+

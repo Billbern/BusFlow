@@ -1,7 +1,8 @@
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
 
 vi.mock('react-i18next', () => ({
-  useTranslations: () => (key: string, options?: any) => {
+  useTranslation: () => (key: string) => {
     const translations: Record<string, string> = {
       'documents.no_documents': 'No documents yet.',
       'documents.create_first': 'Create your first document to get started.',

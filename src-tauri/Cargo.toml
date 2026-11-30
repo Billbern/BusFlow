@@ -7,9 +7,9 @@ rust-version = "1.78"
 
 [dependencies]
 # Tauri
-tauri = { version = "2", features = ["dialog-all", "fs-all", "shell-all", "notification"] }
-tauri-plugin-log = { version = "=3.0.0-alpha.3", features = ["all"] }
-tauri-plugin-store = { version = "=3.0.0-alpha.3", features = ["all"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-log = { version = "2" }
+tauri-plugin-store = { version = "2" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v7"] }
@@ -18,13 +18,13 @@ thiserror = "1"
 async-trait = "0.1"
 tokio = { version = "1", features = ["full"] }
 sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "sqlite", "migrate", "chrono", "uuid"] }
-age = { version = "0.11", features = ["x25519", "x25519-dalek", "argon2"] }
+age = "0.11"
 aes-gcm = "0.10"
 argon2 = "0.5"
 rand = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-ts-rs = { version = "8", features = ["serde"] }
+ts-rs = { version = "8" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["test-util", "macros"] }

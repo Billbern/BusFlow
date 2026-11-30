@@ -1,12 +1,11 @@
-import React from 'react';
 import { useSettings } from '@/lib/query/hooks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function SettingsPage() {
-  const t = useTranslations();
-  const { data: settings } = useSettings();
+  const [t] = useTranslation();
+  const { data } = useSettings();
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">

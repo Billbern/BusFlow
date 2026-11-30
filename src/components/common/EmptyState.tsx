@@ -1,6 +1,7 @@
+import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus, LayoutDashboard, FileText, Users, Package } from 'lucide-react';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 interface EmptyStateProps {
   icon: React.ReactNode;
@@ -19,7 +20,7 @@ export function EmptyState({
   actionOnClick,
   actionVariant = 'default',
 }: EmptyStateProps) {
-  const t = useTranslations();
+  const [t] = useTranslation();
 
   return (
     <div className="flex flex-col items-center justify-center text-center py-12 px-4">
@@ -46,7 +47,7 @@ const icons: Record<string, React.ReactNode> = {
 };
 
 export function DocumentsEmpty({ onCreate }: { onCreate: () => void }) {
-  const t = useTranslations();
+  const [t] = useTranslation();
   return (
     <EmptyState
       icon={icons.document}
@@ -60,7 +61,7 @@ export function DocumentsEmpty({ onCreate }: { onCreate: () => void }) {
 }
 
 export function CustomersEmpty({ onCreate }: { onCreate: () => void }) {
-  const t = useTranslations();
+  const [t] = useTranslation();
   return (
     <EmptyState
       icon={icons.customer}
@@ -74,7 +75,7 @@ export function CustomersEmpty({ onCreate }: { onCreate: () => void }) {
 }
 
 export function ProductsEmpty({ onCreate }: { onCreate: () => void }) {
-  const t = useTranslations();
+  const [t] = useTranslation();
   return (
     <EmptyState
       icon={icons.product}

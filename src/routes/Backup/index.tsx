@@ -3,10 +3,10 @@ import { useCreateBackup, useRestoreBackup } from '@/lib/query/hooks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Save, Download, Upload, ShieldCheck } from 'lucide-react';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function BackupPage() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const [passphrase, setPassphrase] = useState('');
   const [destination, setDestination] = useState('');
   const [archivePath, setArchivePath] = useState('');
@@ -82,3 +82,4 @@ export function BackupPage() {
     </div>
   );
 }
+

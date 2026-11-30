@@ -1,13 +1,12 @@
-import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSearch } from '@/lib/query/hooks';
 import { Input } from '@/components/ui/input';
 import { Search, FileText, Users, Package } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function SearchPage() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const [searchParams] = useSearchParams();
   const q = searchParams.get('q') || '';
   const { data: results } = useSearch(q, 50);
@@ -76,7 +75,7 @@ export function SearchPage() {
 
       {q && products.length > 0 && (
         <div className="bg-card border border-border rounded-lg overflow-hidden mt-4">
-          <div class="p-3 border-b border-border font-semibold">{t('search.products')}</div>
+          <div className="p-3 border-b border-border font-semibold">{t('search.products')}</div>
           <div className="divide-y divide-border">
             {products.map((p: any) => (
               <Link key={p.id} to={`/products/${p.id}/trace`} className="p-3 block hover:bg-accent/50">

@@ -1,13 +1,12 @@
-import React from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useCustomerTimeline } from '@/lib/query/hooks';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Users, Clock, FileText, CreditCard } from 'lucide-react';
 import { Money } from '@/components/common/Money';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export function CustomerTimeline() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const { data: timeline } = useCustomerTimeline(id || '');
@@ -73,3 +72,5 @@ export function CustomerTimeline() {
     </div>
   );
 }
+
+

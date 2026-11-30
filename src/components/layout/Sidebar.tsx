@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/components/ui/utils';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 const navItems = [
   { id: 'dashboard', label: 'nav.dashboard', icon: LayoutDashboard, route: '/' },
@@ -29,7 +29,7 @@ const navItems = [
 ];
 
 export function Sidebar({ collapsed }: { collapsed: boolean }) {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const { setSidebarCollapsed } = useAppStore();
 

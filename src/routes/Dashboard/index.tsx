@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useOutstandingInvoices } from '@/lib/query/hooks';
 import { useCustomers } from '@/lib/query/hooks';
@@ -6,11 +5,11 @@ import { Money } from '@/components/common/Money';
 import { StatusPill } from '@/components/common/StatusPill';
 import { Button } from '@/components/ui/button';
 import { ChevronRight, Clock, CreditCard, Package, DollarSign, AlertCircle } from 'lucide-react';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/components/ui/utils';
 
 export function Dashboard() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const { data: outstanding } = useOutstandingInvoices();
   const { data: customers } = useCustomers();
@@ -172,3 +171,6 @@ export function Dashboard() {
     </div>
   );
 }
+
+
+

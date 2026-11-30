@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { usePostPayment } from '@/lib/query/hooks';
 import { useDocuments } from '@/lib/query/hooks';
@@ -6,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ArrowLeft, CreditCard, Save } from 'lucide-react';
 import { Money } from '@/components/common/Money';
-import { useTranslations } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -20,7 +19,7 @@ const schema = z.object({
 });
 
 export function PaymentsNew() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { data: documents } = useDocuments();
@@ -104,3 +103,5 @@ export function PaymentsNew() {
     </div>
   );
 }
+
+

@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Money } from '@/components/common/Money';
 import { StatusPill } from '@/components/common/StatusPill';
-import { ArrowLeft, Plus, CreditCard, Print, Share2, Download, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
-import { useTranslations } from 'react-i18next';
+import { ArrowLeft, Plus, CreditCard, Share2, Download, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export function DocumentView() {
-  const t = useTranslations();
+  const [t] = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const { data: doc } = useDocument(id || '');
@@ -40,7 +40,7 @@ export function DocumentView() {
             {t('document_view.void_document')}
           </Button>
           <Button onClick={() => {}}>
-            <Print className="w-4 h-4 mr-2" /> {t('document_view.print_pdf')}
+            {t('document_view.print_pdf')}
           </Button>
           <Button variant="outline">
             <Share2 className="w-4 h-4 mr-2" /> {t('document_view.share_pdf')}
@@ -207,3 +207,6 @@ export function DocumentView() {
     </div>
   );
 }
+
+
+
