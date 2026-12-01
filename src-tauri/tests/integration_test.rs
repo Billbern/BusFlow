@@ -1,13 +1,13 @@
-use busflow::application::commands::{IssueDocumentCommand, UpdateDocumentCommand};
-use busflow::application::services::{
+use ledgr::application::commands::{IssueDocumentCommand, UpdateDocumentCommand};
+use ledgr::application::services::{
     document_service::DocumentService, issue_document::IssueDocumentService,
 };
-use busflow::application::dtos::*;
-use busflow::application::ports::unit_of_work::ArcUoW;
-use busflow::domain::entities::Document;
-use busflow::domain::errors::DomainError;
-use busflow::domain::value_objects::DocumentStatus;
-use busflow::infrastructure::db::sqlite::uow::SqliteUow;
+use ledgr::application::dtos::*;
+use ledgr::application::ports::unit_of_work::ArcUoW;
+use ledgr::domain::entities::Document;
+use ledgr::domain::errors::DomainError;
+use ledgr::domain::value_objects::DocumentStatus;
+use ledgr::infrastructure::db::sqlite::uow::SqliteUow;
 use chrono::Utc;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool, SqlitePoolOptions};
 use std::sync::Arc;
@@ -147,7 +147,7 @@ async fn test_prevent_overpayment_through_service() {
 
     // Fetch the document and try to apply payment via document entity directly
     let mut tx = pool.begin().await.unwrap();
-    let doc_row = sqlx::query_as::<_, busflow::infrastructure::db::sqlite::models::DocumentRow>(
+    let doc_row = sqlx::query_as::<_, ledgr::infrastructure::db::sqlite::models::DocumentRow>(
         "SELECT * FROM document WHERE id = ?",
     )
     .bind("doc_1")

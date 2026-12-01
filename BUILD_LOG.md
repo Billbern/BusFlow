@@ -1,6 +1,6 @@
-# BusFlow Build Log
+# Ledgr Build Log
 
-**Project:** BusFlow — Offline-first traceability layer for small business transactions  
+**Project:** Ledgr — Offline-first traceability layer for small business transactions  
 **Stack:** Tauri 2 + Rust + React 18 + TypeScript + Tailwind CSS + SQLite  
 **Architecture:** Clean Architecture + DDD + Hexagonal (Ports & Adapters) + Unit of Work  
 **UI/UX Inspiration:** Microsoft Teams, Slack, Discord desktop apps  

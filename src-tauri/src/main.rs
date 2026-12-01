@@ -1,30 +1,30 @@
 #![allow(clippy::too_many_arguments)]
 
-use busflow::application::commands::{
+use ledgr::application::commands::{
     CreateBackupCommand, CreateBusinessCommand, CreateCustomerCommand, CreateDocumentCommand,
     CreateLineItemCommand, CreateProductCommand, IssueDocumentCommand, PostPaymentCommand,
     RecordStockMovementCommand, RestoreBackupCommand, ReversePaymentCommand,
     ReverseStockMovementCommand, SetupBusinessCommand, SearchCommand, UpdateBusinessCommand,
     UpdateCustomerCommand, UpdateDocumentCommand, UpdateProductCommand, VoidDocumentCommand,
 };
-use busflow::application::dtos::{
+use ledgr::application::dtos::{
     BusinessDto, CustomerDto, DocumentDto, DocumentTraceDto, LineItemDto, PaymentDto,
     ProductDto, ProductTraceEventDto, SearchResultDto, StockMovementDto, TimelineEventDto,
 };
-use busflow::application::services::{
+use ledgr::application::services::{
     customer_service::CustomerService, document_service::DocumentService,
     issue_document::IssueDocumentService, post_payment::PostPaymentService,
     product_service::ProductService, search_service::SearchService,
     stock_service::StockService, trace_service::TraceService,
 };
-use busflow::application::ports::unit_of_work::ArcUoW;
-use busflow::domain::value_objects::{DocumentType, PrefixedId, UtcTimestamp};
-use busflow::domain::ports::{BackupService, PdfService};
-use busflow::infrastructure::backup::BackupServiceImpl;
-use busflow::infrastructure::db::sqlite::{create_pool, run_migrations};
-use busflow::infrastructure::db::sqlite::uow::SqliteUow;
-use busflow::infrastructure::pdf::PdfAdapter;
-use busflow::presentation::tauri_commands::AppState;
+use ledgr::application::ports::unit_of_work::ArcUoW;
+use ledgr::domain::value_objects::{DocumentType, PrefixedId, UtcTimestamp};
+use ledgr::domain::ports::{BackupService, PdfService};
+use ledgr::infrastructure::backup::BackupServiceImpl;
+use ledgr::infrastructure::db::sqlite::{create_pool, run_migrations};
+use ledgr::infrastructure::db::sqlite::uow::SqliteUow;
+use ledgr::infrastructure::pdf::PdfAdapter;
+use ledgr::presentation::tauri_commands::AppState;
 use chrono::Utc;
 use sqlx::SqlitePool;
 use tauri::Manager;
