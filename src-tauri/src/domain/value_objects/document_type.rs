@@ -26,7 +26,17 @@ impl DocumentType {
             _ => Err(DomainError::Validation(format!("Unknown document type: {s}"))),
         }
     }
+}
 
+impl std::str::FromStr for DocumentType {
+    type Err = DomainError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::from_str(s)
+    }
+}
+
+impl DocumentType {
     pub fn prefix(&self) -> &'static str {
         match self {
             Self::Quotation => "QTN",

@@ -3,7 +3,7 @@ use crate::domain::value_objects::{Money, PrefixedId, UtcTimestamp};
 /// Domain events are the "signals" raised by domain entities during mutation.
 /// The application layer collects them and persists them to the audit log inside
 /// the same transaction as the state change (Unit of Work pattern).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub enum DocumentEvent {
     Issued {
         document_id: PrefixedId,
@@ -58,7 +58,7 @@ impl DocumentEvent {
         match self {
             Self::Issued { doc_no, .. } => Some(format!("Issued as {}", doc_no)),
             Self::PaymentApplied { amount_cents, .. } => {
-                Some(format!("Payment of {} applied", Money::new(*amount_cents)))
+                Some(format!("Payment of {} applied", Money::from_cents(*amount_cents)))
             }
             Self::Voided { reason, .. } => Some(format!("Voided: {reason}")),
             Self::Converted { parent_id, .. } => {
@@ -106,6 +106,17 @@ pub enum ProductEvent {
     StockAdjusted { product_id: PrefixedId, delta_cents: i64 },
 }
 
+impl ProductEvent {
+    pub fn action(&self) -> &'static str {
+        match self {
+            Self::Created { .. } => "create",
+            Self::Updated { .. } => "update",
+            Self::Deleted { .. } => "delete",
+            Self::StockAdjusted { .. } => "update",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum PaymentEvent {
     Posted { payment_id: PrefixedId, amount_cents: i64 },
@@ -116,4 +127,13 @@ pub enum PaymentEvent {
 pub enum StockMovementEvent {
     Recorded { movement_id: PrefixedId, qty: f64 },
     Reversed { movement_id: PrefixedId, reason: String },
+}
+
+impl StockMovementEvent {
+    pub fn action(&self) -> &'static str {
+        match self {
+            Self::Recorded { .. } => "create",
+            Self::Reversed { .. } => "reverse",
+        }
+    }
 }

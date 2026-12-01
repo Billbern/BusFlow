@@ -50,7 +50,7 @@ pub struct SqliteAuditRepo<'a> {
 
 #[async_trait]
 impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Document>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Document>, DomainError> {
         let row: Option<DocumentRow> = sqlx::query_as("SELECT * FROM document WHERE id = ?")
             .bind(id)
             .fetch_optional(&mut *self.conn)
@@ -60,7 +60,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn find_by_doc_no(
-        &self,
+        &mut self,
         business_id: &str,
         doc_type: &str,
         doc_no: &str,
@@ -187,7 +187,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn claim_next_number(
-        &self,
+        &mut self,
         business_id: &str,
         doc_type: &str,
     ) -> Result<String, DomainError> {
@@ -234,7 +234,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         doc_type: Option<DocumentType>,
         limit: i64,
@@ -267,7 +267,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn list_outstanding_invoices(
-        &self,
+        &mut self,
         business_id: &str,
     ) -> Result<Vec<Document>, DomainError> {
         let rows: Vec<DocumentRow> = sqlx::query_as(
@@ -295,7 +295,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
 
     // Trace helpers used by TraceService
     async fn find_ancestors(
-        &self,
+        &mut self,
         _business_id: &str,
         document_id: &str,
     ) -> Result<Vec<Document>, DomainError> {
@@ -315,7 +315,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn find_descendants(
-        &self,
+        &mut self,
         _business_id: &str,
         document_id: &str,
     ) -> Result<Vec<Document>, DomainError> {
@@ -334,7 +334,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn find_line_items(
-        &self,
+        &mut self,
         document_id: &str,
     ) -> Result<Vec<LineItem>, DomainError> {
         let rows: Vec<LineItemRow> = sqlx::query_as(
@@ -348,12 +348,12 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn customer_timeline(
-        &self,
+        &mut self,
         _business_id: &str,
         _customer_id: &str,
     ) -> Result<Vec<crate::application::dtos::TimelineEventDto>, DomainError> {
         // Delegate to the search/trace repo view; implemented inline here for simplicity
-        let rows: Vec<(String, String, String, String, String, Option<i64>, String, Option<String>, Option<String>)> =
+        let rows: Vec<(String, String, String, String, i64, String, String, Option<String>)> =
             sqlx::query_as(
                 "SELECT 'document' AS kind, id, doc_no, status, total_cents, issue_date, doc_no, status
                  FROM document WHERE customer_id = ? AND deleted_at IS NULL
@@ -371,13 +371,13 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
         Ok(rows
             .into_iter()
             .map(
-                |(kind, id, label, sub_label, amount_cents, occurred_at, doc_no, status, _)| {
+                |(kind, id, label, sub_label, amount_cents, occurred_at, doc_no, status)| {
                     crate::application::dtos::TimelineEventDto {
                         kind,
                         entity_id: id,
                         label,
                         sub_label: Some(sub_label),
-                        amount_cents,
+                        amount_cents: Some(amount_cents),
                         occurred_at,
                         doc_no: Some(doc_no),
                         status,
@@ -388,7 +388,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
     }
 
     async fn search(
-        &self,
+        &mut self,
         business_id: &str,
         q: &str,
         limit: i64,
@@ -447,7 +447,7 @@ impl<'a> DocumentRepository for SqliteDocumentRepo<'a> {
 
 #[async_trait]
 impl<'a> CustomerRepository for SqliteCustomerRepo<'a> {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Customer>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Customer>, DomainError> {
         let row: Option<CustomerRow> = sqlx::query_as("SELECT * FROM customer WHERE id = ?")
             .bind(id)
             .fetch_optional(&mut *self.conn)
@@ -456,7 +456,7 @@ impl<'a> CustomerRepository for SqliteCustomerRepo<'a> {
         Ok(row.map(Customer::try_from).transpose()?)
     }
 
-    async fn find_walkin(&self, business_id: &str) -> Result<Option<Customer>, DomainError> {
+    async fn find_walkin(&mut self, business_id: &str) -> Result<Option<Customer>, DomainError> {
         let row: Option<CustomerRow> = sqlx::query_as(
             "SELECT * FROM customer WHERE business_id = ? AND is_walkin = 1 AND deleted_at IS NULL",
         )
@@ -527,7 +527,7 @@ impl<'a> CustomerRepository for SqliteCustomerRepo<'a> {
     }
 
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         limit: i64,
         offset: i64,
@@ -557,7 +557,7 @@ impl<'a> CustomerRepository for SqliteCustomerRepo<'a> {
     }
 
     async fn get_balance_cents(
-        &self,
+        &mut self,
         _business_id: &str,
         _customer_id: &str,
     ) -> Result<i64, DomainError> {
@@ -571,7 +571,7 @@ impl<'a> CustomerRepository for SqliteCustomerRepo<'a> {
 
 #[async_trait]
 impl<'a> ProductRepository for SqliteProductRepo<'a> {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Product>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Product>, DomainError> {
         let row: Option<ProductRow> = sqlx::query_as("SELECT * FROM product WHERE id = ?")
             .bind(id)
             .fetch_optional(&mut *self.conn)
@@ -629,7 +629,7 @@ impl<'a> ProductRepository for SqliteProductRepo<'a> {
     }
 
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         include_inactive: bool,
         limit: i64,
@@ -700,7 +700,7 @@ impl<'a> ProductRepository for SqliteProductRepo<'a> {
 
 #[async_trait]
 impl<'a> PaymentRepository for SqlitePaymentRepo<'a> {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Payment>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Payment>, DomainError> {
         let row: Option<PaymentRow> = sqlx::query_as("SELECT * FROM payment WHERE id = ?")
             .bind(id)
             .fetch_optional(&mut *self.conn)
@@ -736,7 +736,7 @@ impl<'a> PaymentRepository for SqlitePaymentRepo<'a> {
     }
 
     async fn list_for_document(
-        &self,
+        &mut self,
         document_id: &str,
     ) -> Result<Vec<Payment>, DomainError> {
         let rows: Vec<PaymentRow> = sqlx::query_as(
@@ -750,7 +750,7 @@ impl<'a> PaymentRepository for SqlitePaymentRepo<'a> {
     }
 
     async fn list_for_customer(
-        &self,
+        &mut self,
         _business_id: &str,
         _customer_id: &str,
         _limit: i64,
@@ -781,7 +781,7 @@ impl<'a> PaymentRepository for SqlitePaymentRepo<'a> {
 
 #[async_trait]
 impl<'a> StockMovementRepository for SqliteStockRepo<'a> {
-    async fn find_by_id(&self, id: &str) -> Result<Option<StockMovement>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<StockMovement>, DomainError> {
         let row: Option<StockMovementRow> =
             sqlx::query_as("SELECT * FROM stock_movement WHERE id = ?")
                 .bind(id)
@@ -819,7 +819,7 @@ impl<'a> StockMovementRepository for SqliteStockRepo<'a> {
     }
 
     async fn list_for_product(
-        &self,
+        &mut self,
         business_id: &str,
         product_id: &str,
         limit: i64,
@@ -840,7 +840,7 @@ impl<'a> StockMovementRepository for SqliteStockRepo<'a> {
     }
 
     async fn list_for_document(
-        &self,
+        &mut self,
         document_id: &str,
     ) -> Result<Vec<StockMovement>, DomainError> {
         let rows: Vec<StockMovementRow> = sqlx::query_as(
@@ -873,7 +873,7 @@ impl<'a> StockMovementRepository for SqliteStockRepo<'a> {
     }
 
     async fn product_trace(
-        &self,
+        &mut self,
         _business_id: &str,
         product_id: &str,
     ) -> Result<Vec<crate::application::dtos::ProductTraceEventDto>, DomainError> {
@@ -925,6 +925,7 @@ impl<'a> AuditRepository for SqliteAuditRepo<'a> {
         event: DocumentEvent,
     ) -> Result<(), DomainError> {
         self.record(crate::domain::ports::audit_repo::AuditRecord {
+            business_id: business_id.to_string(),
             entity_type: "document".into(),
             entity_id: entity_id.to_string(),
             action: event.action().to_string(),
@@ -944,7 +945,7 @@ impl<'a> AuditRepository for SqliteAuditRepo<'a> {
              VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         )
         .bind(PrefixedId::new_audit_event().as_str())
-        .bind(business_id)
+        .bind(&record.business_id)
         .bind(&record.entity_type)
         .bind(&record.entity_id)
         .bind(&record.action)
@@ -961,7 +962,7 @@ impl<'a> AuditRepository for SqliteAuditRepo<'a> {
     }
 
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         entity_type: Option<&str>,
         limit: i64,
@@ -994,7 +995,7 @@ impl<'a> AuditRepository for SqliteAuditRepo<'a> {
     }
 
     async fn list_for_entity(
-        &self,
+        &mut self,
         entity_id: &str,
         limit: i64,
         offset: i64,
@@ -1009,6 +1010,56 @@ impl<'a> AuditRepository for SqliteAuditRepo<'a> {
         .await
         .map_err(|e| DomainError::Validation(e.to_string()))?;
         Ok(rows)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// AuditRepository impl for SqliteTxContext (delegate to concrete repos)
+// ---------------------------------------------------------------------------
+
+#[async_trait]
+impl AuditRepository for SqliteTxContext {
+    async fn record_document_event(
+        &mut self,
+        business_id: &str,
+        entity_id: &str,
+        event: DocumentEvent,
+    ) -> Result<(), DomainError> {
+        let conn = unsafe { self.conn_mut() };
+        let mut repo = SqliteAuditRepo { conn };
+        repo.record_document_event(business_id, entity_id, event).await
+    }
+
+    async fn record(
+        &mut self,
+        record: crate::domain::ports::audit_repo::AuditRecord,
+    ) -> Result<(), DomainError> {
+        let conn = unsafe { self.conn_mut() };
+        let mut repo = SqliteAuditRepo { conn };
+        repo.record(record).await
+    }
+
+    async fn list_for_business(
+        &mut self,
+        business_id: &str,
+        entity_type: Option<&str>,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<AuditEventRow>, DomainError> {
+        let conn = unsafe { self.conn_mut() };
+        let mut repo = SqliteAuditRepo { conn };
+        repo.list_for_business(business_id, entity_type, limit, offset).await
+    }
+
+    async fn list_for_entity(
+        &mut self,
+        entity_id: &str,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<AuditEventRow>, DomainError> {
+        let conn = unsafe { self.conn_mut() };
+        let mut repo = SqliteAuditRepo { conn };
+        repo.list_for_entity(entity_id, limit, offset).await
     }
 }
 
@@ -1044,8 +1095,8 @@ pub struct SqliteTxContext {
 
 impl SqliteTxContext {
     /// SAFE: Single-threaded async context, never re-entrantly.
-    unsafe fn conn_mut(&self) -> &mut SqliteConnection {
-        &mut (*(self as *const Self as *mut Self)).tx
+    unsafe fn conn_mut(&mut self) -> &mut SqliteConnection {
+        &mut self.tx
     }
 }
 
@@ -1101,223 +1152,223 @@ impl TransactionContext for SqliteTxContext {
 
 #[async_trait]
 impl DocumentRepository for SqliteTxContext {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Document>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Document>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.find_by_id(id).await
     }
 
     async fn find_by_doc_no(
-        &self,
+        &mut self,
         business_id: &str,
         doc_type: &str,
         doc_no: &str,
     ) -> Result<Option<Document>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.find_by_doc_no(business_id, doc_type, doc_no).await
     }
 
     async fn save(&mut self, doc: &mut Document) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.save(doc).await
     }
 
     async fn claim_next_number(
-        &self,
+        &mut self,
         business_id: &str,
         doc_type: &str,
     ) -> Result<String, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.claim_next_number(business_id, doc_type).await
     }
 
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         doc_type: Option<DocumentType>,
         limit: i64,
         offset: i64,
     ) -> Result<Vec<Document>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.list_for_business(business_id, doc_type, limit, offset).await
     }
 
     async fn list_outstanding_invoices(
-        &self,
+        &mut self,
         business_id: &str,
     ) -> Result<Vec<Document>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.list_outstanding_invoices(business_id).await
     }
 
     async fn soft_delete(&mut self, id: &str) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.soft_delete(id).await
     }
 
     async fn find_ancestors(
-        &self,
+        &mut self,
         _business_id: &str,
         document_id: &str,
     ) -> Result<Vec<Document>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.find_ancestors(_business_id, document_id).await
     }
 
     async fn find_descendants(
-        &self,
+        &mut self,
         _business_id: &str,
         document_id: &str,
     ) -> Result<Vec<Document>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.find_descendants(_business_id, document_id).await
     }
 
     async fn find_line_items(
-        &self,
+        &mut self,
         document_id: &str,
     ) -> Result<Vec<LineItem>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.find_line_items(document_id).await
     }
 
     async fn customer_timeline(
-        &self,
+        &mut self,
         _business_id: &str,
         _customer_id: &str,
     ) -> Result<Vec<crate::application::dtos::TimelineEventDto>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.customer_timeline(_business_id, _customer_id).await
     }
 
     async fn search(
-        &self,
+        &mut self,
         business_id: &str,
         q: &str,
         limit: i64,
     ) -> Result<Vec<crate::application::dtos::SearchResultDto>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteDocumentRepo { conn };
+        let mut repo = SqliteDocumentRepo { conn };
         repo.search(business_id, q, limit).await
     }
 }
 
 #[async_trait]
 impl CustomerRepository for SqliteTxContext {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Customer>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Customer>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteCustomerRepo { conn };
+        let mut repo = SqliteCustomerRepo { conn };
         repo.find_by_id(id).await
     }
 
-    async fn find_walkin(&self, business_id: &str) -> Result<Option<Customer>, DomainError> {
+    async fn find_walkin(&mut self, business_id: &str) -> Result<Option<Customer>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteCustomerRepo { conn };
+        let mut repo = SqliteCustomerRepo { conn };
         repo.find_walkin(business_id).await
     }
 
     async fn save(&mut self, customer: &mut Customer) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteCustomerRepo { conn };
+        let mut repo = SqliteCustomerRepo { conn };
         repo.save(customer).await
     }
 
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         limit: i64,
         offset: i64,
     ) -> Result<Vec<Customer>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteCustomerRepo { conn };
+        let mut repo = SqliteCustomerRepo { conn };
         repo.list_for_business(business_id, limit, offset).await
     }
 
     async fn soft_delete(&mut self, id: &str) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteCustomerRepo { conn };
+        let mut repo = SqliteCustomerRepo { conn };
         repo.soft_delete(id).await
     }
 
-    async fn get_balance_cents(&self, _business_id: &str, _customer_id: &str) -> Result<i64, DomainError> {
+    async fn get_balance_cents(&mut self, _business_id: &str, _customer_id: &str) -> Result<i64, DomainError> {
         Ok(0)
     }
 }
 
 #[async_trait]
 impl ProductRepository for SqliteTxContext {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Product>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Product>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteProductRepo { conn };
+        let mut repo = SqliteProductRepo { conn };
         repo.find_by_id(id).await
     }
 
     async fn save(&mut self, product: &mut Product) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteProductRepo { conn };
+        let mut repo = SqliteProductRepo { conn };
         repo.save(product).await
     }
 
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         include_inactive: bool,
         limit: i64,
         offset: i64,
     ) -> Result<Vec<Product>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteProductRepo { conn };
+        let mut repo = SqliteProductRepo { conn };
         repo.list_for_business(business_id, include_inactive, limit, offset).await
     }
 
     async fn soft_delete(&mut self, id: &str) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteProductRepo { conn };
+        let mut repo = SqliteProductRepo { conn };
         repo.soft_delete(id).await
     }
 
     async fn recompute_stock(&mut self, product_id: &str) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteProductRepo { conn };
+        let mut repo = SqliteProductRepo { conn };
         repo.recompute_stock(product_id).await
     }
 }
 
 #[async_trait]
 impl PaymentRepository for SqliteTxContext {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Payment>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<Payment>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqlitePaymentRepo { conn };
+        let mut repo = SqlitePaymentRepo { conn };
         repo.find_by_id(id).await
     }
 
     async fn save(&mut self, payment: &mut Payment) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqlitePaymentRepo { conn };
+        let mut repo = SqlitePaymentRepo { conn };
         repo.save(payment).await
     }
 
     async fn list_for_document(
-        &self,
+        &mut self,
         document_id: &str,
     ) -> Result<Vec<Payment>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqlitePaymentRepo { conn };
+        let mut repo = SqlitePaymentRepo { conn };
         repo.list_for_document(document_id).await
     }
 
     async fn list_for_customer(
-        &self,
+        &mut self,
         _business_id: &str,
         _customer_id: &str,
         _limit: i64,
@@ -1333,43 +1384,43 @@ impl PaymentRepository for SqliteTxContext {
         _reversal_id: &str,
     ) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqlitePaymentRepo { conn };
+        let mut repo = SqlitePaymentRepo { conn };
         repo.reverse(id, _reason, _reversal_id).await
     }
 }
 
 #[async_trait]
 impl StockMovementRepository for SqliteTxContext {
-    async fn find_by_id(&self, id: &str) -> Result<Option<StockMovement>, DomainError> {
+    async fn find_by_id(&mut self, id: &str) -> Result<Option<StockMovement>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteStockRepo { conn };
+        let mut repo = SqliteStockRepo { conn };
         repo.find_by_id(id).await
     }
 
     async fn save(&mut self, movement: &mut StockMovement) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteStockRepo { conn };
+        let mut repo = SqliteStockRepo { conn };
         repo.save(movement).await
     }
 
     async fn list_for_product(
-        &self,
+        &mut self,
         business_id: &str,
         product_id: &str,
         limit: i64,
         offset: i64,
     ) -> Result<Vec<StockMovement>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteStockRepo { conn };
+        let mut repo = SqliteStockRepo { conn };
         repo.list_for_product(business_id, product_id, limit, offset).await
     }
 
     async fn list_for_document(
-        &self,
+        &mut self,
         document_id: &str,
     ) -> Result<Vec<StockMovement>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteStockRepo { conn };
+        let mut repo = SqliteStockRepo { conn };
         repo.list_for_document(document_id).await
     }
 
@@ -1380,64 +1431,18 @@ impl StockMovementRepository for SqliteTxContext {
         reversal_id: &str,
     ) -> Result<(), DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteStockRepo { conn };
+        let mut repo = SqliteStockRepo { conn };
         repo.reverse(id, reason, reversal_id).await
     }
 
     async fn product_trace(
-        &self,
+        &mut self,
         _business_id: &str,
         product_id: &str,
     ) -> Result<Vec<crate::application::dtos::ProductTraceEventDto>, DomainError> {
         let conn = unsafe { self.conn_mut() };
-        let repo = SqliteStockRepo { conn };
+        let mut repo = SqliteStockRepo { conn };
         repo.product_trace(_business_id, product_id).await
-    }
-}
-
-#[async_trait]
-impl AuditRepository for SqliteTxContext {
-    async fn record_document_event(
-        &mut self,
-        business_id: &str,
-        entity_id: &str,
-        event: DocumentEvent,
-    ) -> Result<(), DomainError> {
-        let conn = unsafe { self.conn_mut() };
-        let repo = SqliteAuditRepo { conn };
-        repo.record_document_event(business_id, entity_id, event).await
-    }
-
-    async fn record(
-        &mut self,
-        record: crate::domain::ports::audit_repo::AuditRecord,
-    ) -> Result<(), DomainError> {
-        let conn = unsafe { self.conn_mut() };
-        let repo = SqliteAuditRepo { conn };
-        repo.record(record).await
-    }
-
-    async fn list_for_business(
-        &self,
-        business_id: &str,
-        entity_type: Option<&str>,
-        limit: i64,
-        offset: i64,
-    ) -> Result<Vec<AuditEventRow>, DomainError> {
-        let conn = unsafe { self.conn_mut() };
-        let repo = SqliteAuditRepo { conn };
-        repo.list_for_business(business_id, entity_type, limit, offset).await
-    }
-
-    async fn list_for_entity(
-        &self,
-        entity_id: &str,
-        limit: i64,
-        offset: i64,
-    ) -> Result<Vec<AuditEventRow>, DomainError> {
-        let conn = unsafe { self.conn_mut() };
-        let repo = SqliteAuditRepo { conn };
-        repo.list_for_entity(entity_id, limit, offset).await
     }
 }
 

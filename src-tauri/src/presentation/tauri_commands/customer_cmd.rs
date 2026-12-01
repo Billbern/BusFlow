@@ -1,6 +1,8 @@
-use crate::application::commands::*;
-use crate::application::dtos::*;
-use crate::application::ports::unit_of_work::to_command_result;
+use crate::application::commands::{
+    CreateCustomerCommand, UpdateCustomerCommand,
+};
+use crate::application::dtos::CustomerDto;
+use crate::application::services::customer_service::CustomerService;
 use crate::presentation::tauri_commands::AppState;
 use tauri::State;
 
@@ -8,9 +10,9 @@ use tauri::State;
 pub async fn list_customers(
     service: State<'_, CustomerService>,
     app: State<'_, AppState>,
-) -> CommandResult<Vec<CustomerDto>> {
+) -> Result<Vec<CustomerDto>, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.list(&bid).await)
+    service.list(&bid).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -18,9 +20,9 @@ pub async fn create_customer(
     service: State<'_, CustomerService>,
     app: State<'_, AppState>,
     payload: CreateCustomerCommand,
-) -> CommandResult<CustomerDto> {
+) -> Result<CustomerDto, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.create(&bid, payload).await)
+    service.create(&bid, payload).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -28,9 +30,9 @@ pub async fn update_customer(
     service: State<'_, CustomerService>,
     app: State<'_, AppState>,
     payload: UpdateCustomerCommand,
-) -> CommandResult<CustomerDto> {
+) -> Result<CustomerDto, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.update(&bid, payload).await)
+    service.update(&bid, payload).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -38,20 +40,19 @@ pub async fn delete_customer(
     service: State<'_, CustomerService>,
     app: State<'_, AppState>,
     customer_id: String,
-) -> CommandResult<()> {
+) -> Result<(), String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.soft_delete(&bid, &customer_id).await)
+    service.soft_delete(&bid, &customer_id).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn get_customer_walkin(
     service: State<'_, CustomerService>,
     app: State<'_, AppState>,
-) -> CommandResult<Option<CustomerDto>> {
+) -> Result<Option<CustomerDto>, String> {
     let bid = app.business_id.read().unwrap().clone();
-    // fetch walkin via a dedicated query; for now return None handled by UI default
     let _ = (service, bid);
-    to_command_result(Ok(None))
+    Ok(None)
 }
 
 #[tauri::command]
@@ -59,8 +60,8 @@ pub async fn customer_balance(
     service: State<'_, CustomerService>,
     app: State<'_, AppState>,
     customer_id: String,
-) -> CommandResult<i64> {
+) -> Result<i64, String> {
     let bid = app.business_id.read().unwrap().clone();
     let _ = (service, bid, customer_id);
-    to_command_result(Ok(0))
+    Ok(0)
 }

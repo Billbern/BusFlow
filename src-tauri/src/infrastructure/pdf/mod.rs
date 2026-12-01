@@ -2,7 +2,7 @@ pub mod typst_renderer;
 
 use crate::domain::entities::Document;
 use crate::domain::errors::DomainError;
-use crate::domain::ports::PdfService;
+use crate::domain::ports::pdf_service::PdfService;
 
 pub struct PdfAdapter {
     renderer: typst_renderer::PdfRenderer,

@@ -1,7 +1,7 @@
 use crate::domain::errors::DomainError;
 use crate::domain::value_objects::{MovementType, PrefixedId, UtcTimestamp};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct StockMovement {
     pub id: PrefixedId,
     pub business_id: PrefixedId,

@@ -399,6 +399,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tauri",
+ "tauri-codegen",
  "tauri-plugin-log",
  "tauri-plugin-store",
  "thiserror 1.0.69",

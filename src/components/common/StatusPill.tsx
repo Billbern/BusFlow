@@ -1,4 +1,5 @@
 import { cn } from '@/components/ui/utils';
+import { formatStatus } from '@/lib/format';
 
 type StatusVariant = 'draft' | 'sent' | 'partial' | 'paid' | 'void' | 'accepted' | 'rejected' | 'expired';
 
@@ -23,7 +24,7 @@ export function StatusPill({ status, className }: StatusPillProps) {
   const base = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border';
   return (
     <span className={cn(base, statusStyles[variant] || statusStyles.draft, className)}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+      {formatStatus(status)}
     </span>
   );
 }

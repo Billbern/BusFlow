@@ -1,7 +1,7 @@
 use crate::domain::errors::DomainError;
 use crate::domain::value_objects::{Money, PaymentMethod, PrefixedId, UtcTimestamp};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct Payment {
     pub id: PrefixedId,
     pub business_id: PrefixedId,
@@ -67,6 +67,6 @@ impl Payment {
     }
 
     pub fn display_amount(&self) -> Money {
-        Money::new(self.effective_amount_cents().abs())
+        Money::from_cents(self.effective_amount_cents().abs())
     }
 }

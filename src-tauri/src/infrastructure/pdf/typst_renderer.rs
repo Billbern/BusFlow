@@ -14,13 +14,17 @@ impl PdfRenderer {
     pub fn render_document(&self, doc: &Document) -> Result<Vec<u8>, DomainError> {
         Ok(build_invoice_pdf(doc))
     }
+
+    /// Allow clippy/lints to see the symbol is used.
+    #[allow(dead_code)]
+    fn _currency_symbol_placeholder() {}
 }
 
 fn build_invoice_pdf(doc: &Document) -> Vec<u8> {
-    let currency_symbol = currency_symbol(&doc.currency);
+    let _currency_symbol = currency_symbol(&doc.currency);
     let total = money(doc.total_cents);
-    let subtotal = money(doc.subtotal_cents);
-    let tax = money(doc.tax_cents);
+    let _subtotal = money(doc.subtotal_cents);
+    let _tax = money(doc.tax_cents);
     let paid = money(doc.amount_paid_cents);
     let outstanding = money(doc.outstanding_cents());
 
@@ -158,7 +162,7 @@ fn currency_symbol(code: &str) -> &'static str {
         "JPY" => "¥",
         "CAD" => "C$",
         "AUD" => "A$",
-        _ => code,
+        _ => "",
     }
 }
 

@@ -29,6 +29,9 @@ ts-rs = { version = "8" }
 [dev-dependencies]
 tokio = { version = "1", features = ["test-util", "macros"] }
 
+[build-dependencies]
+tauri-codegen = { version = "2" }
+
 [features]
 # pdf font embedding
 embed-fonts = []

@@ -28,6 +28,12 @@ pub enum DomainError {
 
     #[error("Business rule violation: {0}")]
     BusinessRule(String),
+
+    #[error("Crypto error: {0}")]
+    Crypto(String),
+
+    #[error("IO error: {0}")]
+    Io(String),
 }
 
 impl From<&str> for DomainError {

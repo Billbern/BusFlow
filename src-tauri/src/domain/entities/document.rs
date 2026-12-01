@@ -11,7 +11,7 @@ use crate::domain::value_objects::{
 ///
 /// All fields are pub for repository access; mutation happens only through
 /// methods that enforce business rules.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct Document {
     pub id: PrefixedId,
     pub business_id: PrefixedId,
@@ -101,7 +101,7 @@ impl Document {
         self.updated_at = UtcTimestamp::now();
         self.uncommitted_events.push(DocumentEvent::LineItemAdded {
             document_id: self.id.clone(),
-            line_item_id: id,
+            line_item_id: id.clone(),
         });
         Ok(id)
     }
@@ -241,5 +241,152 @@ impl Document {
 
     pub fn is_draft(&self) -> bool {
         self.status == DocumentStatus::Draft
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::entities::line_item::LineItem;
+    use crate::domain::value_objects::DocumentStatus;
+
+    #[test]
+    fn prevent_overpayment() {
+        let mut invoice = Document::new_draft(
+            PrefixedId::new_document(),
+            None,
+            DocumentType::Invoice,
+            UtcTimestamp::now(),
+            "USD".to_string(),
+        );
+        invoice.status = DocumentStatus::Sent;
+        invoice.total_cents = 10000; // $100.00
+
+        // Apply 80.00 -> Should succeed and become Partial
+        let res = invoice.apply_payment(8000);
+        assert!(res.is_ok());
+        assert_eq!(invoice.status, DocumentStatus::Partial);
+        assert_eq!(invoice.amount_paid_cents, 8000);
+
+        // Apply 30.00 more -> Total would be 110.00 > 100.00, should fail
+        let res = invoice.apply_payment(3000);
+        assert!(res.is_err());
+        assert_eq!(invoice.amount_paid_cents, 8000); // Unchanged
+    }
+
+    #[test]
+    fn prevent_editing_issued_document() {
+        let mut invoice = Document::new_draft(
+            PrefixedId::new_document(),
+            None,
+            DocumentType::Invoice,
+            UtcTimestamp::now(),
+            "USD".to_string(),
+        );
+        invoice.issue("INV-0001".to_string()).unwrap();
+
+        // Try to add a line item after issuing
+        let li = LineItem::new(
+            invoice.id.clone(),
+            0,
+            "Test item".to_string(),
+            1.0,
+            5000,
+            0.0,
+            0.0,
+            None,
+        )
+        .unwrap();
+        let res = invoice.add_line_item(li);
+        assert!(res.is_err());
+        assert!(matches!(
+            res.unwrap_err(),
+            DomainError::DocumentIsImmutable(_)
+        ));
+    }
+
+    #[test]
+    fn valid_state_transitions() {
+        let mut doc = Document::new_draft(
+            PrefixedId::new_document(),
+            None,
+            DocumentType::Invoice,
+            UtcTimestamp::now(),
+            "USD".to_string(),
+        );
+
+        // Draft -> Sent
+        assert!(doc.status.validate_transition(DocumentStatus::Sent).is_ok());
+        doc.status = DocumentStatus::Sent;
+
+        // Sent -> Partial
+        assert!(doc.status.validate_transition(DocumentStatus::Partial).is_ok());
+        doc.status = DocumentStatus::Partial;
+
+        // Partial -> Paid
+        assert!(doc.status.validate_transition(DocumentStatus::Paid).is_ok());
+    }
+
+    #[test]
+    fn invalid_state_transitions() {
+        let doc = Document::new_draft(
+            PrefixedId::new_document(),
+            None,
+            DocumentType::Invoice,
+            UtcTimestamp::now(),
+            "USD".to_string(),
+        );
+
+        // Draft -> Paid is not allowed (skip Sent)
+        assert!(doc
+            .status
+            .validate_transition(DocumentStatus::Paid)
+            .is_err());
+
+        // Draft -> Void is allowed
+        assert!(doc
+            .status
+            .validate_transition(DocumentStatus::Void)
+            .is_ok());
+    }
+
+    #[test]
+    fn payment_partial_to_paid() {
+        let mut invoice = Document::new_draft(
+            PrefixedId::new_document(),
+            None,
+            DocumentType::Invoice,
+            UtcTimestamp::now(),
+            "USD".to_string(),
+        );
+        invoice.status = DocumentStatus::Sent;
+        invoice.total_cents = 10000;
+
+        // Pay full amount at once
+        let res = invoice.apply_payment(10000);
+        assert!(res.is_ok());
+        assert_eq!(invoice.status, DocumentStatus::Paid);
+        assert_eq!(invoice.amount_paid_cents, 10000);
+    }
+
+    #[test]
+    fn void_sent_document() {
+        let mut doc = Document::new_draft(
+            PrefixedId::new_document(),
+            None,
+            DocumentType::Invoice,
+            UtcTimestamp::now(),
+            "USD".to_string(),
+        );
+        doc.status = DocumentStatus::Sent;
+
+        let res = doc.voided_at.is_none();
+        assert!(res);
+
+        let res = doc.void("Customer requested cancellation".to_string());
+        assert!(res.is_ok());
+        assert_eq!(doc.status, DocumentStatus::Void);
+        assert!(doc.voided_at.is_some());
+        assert_eq!(doc.void_reason.as_deref(), Some("Customer requested cancellation"));
     }
 }

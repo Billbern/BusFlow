@@ -1,6 +1,11 @@
-use crate::application::commands::*;
-use crate::application::dtos::*;
-use crate::application::ports::unit_of_work::to_command_result;
+use crate::application::commands::{
+    CreateDocumentCommand, CreateLineItemCommand, IssueDocumentCommand, UpdateDocumentCommand,
+    VoidDocumentCommand,
+};
+use crate::application::dtos::{DocumentDto, LineItemDto};
+use crate::application::services::document_service::DocumentService;
+use crate::application::services::issue_document::IssueDocumentService;
+use crate::domain::value_objects::DocumentType;
 use crate::presentation::tauri_commands::AppState;
 use tauri::State;
 
@@ -9,24 +14,24 @@ pub async fn list_documents(
     service: State<'_, DocumentService>,
     app: State<'_, AppState>,
     doc_type: Option<String>,
-) -> CommandResult<Vec<DocumentDto>> {
+) -> Result<Vec<DocumentDto>, String> {
     let bid = app.business_id.read().unwrap().clone();
     let dt = doc_type.as_deref().and_then(|s| match s {
-        "quotation" => Some(crate::domain::value_objects::DocumentType::Quotation),
-        "invoice" => Some(crate::domain::value_objects::DocumentType::Invoice),
-        "receipt" => Some(crate::domain::value_objects::DocumentType::Receipt),
+        "quotation" => Some(DocumentType::Quotation),
+        "invoice" => Some(DocumentType::Invoice),
+        "receipt" => Some(DocumentType::Receipt),
         _ => None,
     });
-    to_command_result(service.list(&bid, dt).await)
+    service.list(&bid, dt).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn list_outstanding_invoices(
     service: State<'_, DocumentService>,
     app: State<'_, AppState>,
-) -> CommandResult<Vec<DocumentDto>> {
+) -> Result<Vec<DocumentDto>, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.list_outstanding_invoices(&bid).await)
+    service.list_outstanding_invoices(&bid).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -34,9 +39,9 @@ pub async fn create_document(
     service: State<'_, DocumentService>,
     app: State<'_, AppState>,
     payload: CreateDocumentCommand,
-) -> CommandResult<DocumentDto> {
+) -> Result<DocumentDto, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.create_draft(&bid, payload).await)
+    service.create_draft(&bid, payload).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -45,10 +50,13 @@ pub async fn add_line_item(
     app: State<'_, AppState>,
     document_id: String,
     payload: CreateLineItemCommand,
-) -> CommandResult<LineItemDto> {
+) -> Result<LineItemDto, String> {
     let bid = app.business_id.read().unwrap().clone();
     let _ = bid;
-    to_command_result(service.add_line_item(&bid, &document_id, payload).await)
+    service
+        .add_line_item(&bid, &document_id, payload)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -56,17 +64,17 @@ pub async fn update_document(
     service: State<'_, DocumentService>,
     app: State<'_, AppState>,
     payload: UpdateDocumentCommand,
-) -> CommandResult<DocumentDto> {
+) -> Result<DocumentDto, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.update_draft(&bid, payload).await)
+    service.update_draft(&bid, payload).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn issue_document(
     service: State<'_, IssueDocumentService>,
     payload: IssueDocumentCommand,
-) -> CommandResult<DocumentDto> {
-    to_command_result(service.execute(payload).await)
+) -> Result<DocumentDto, String> {
+    service.execute(payload).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -74,9 +82,9 @@ pub async fn void_document(
     service: State<'_, DocumentService>,
     app: State<'_, AppState>,
     payload: VoidDocumentCommand,
-) -> CommandResult<DocumentDto> {
+) -> Result<DocumentDto, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.void_document(&bid, payload).await)
+    service.void_document(&bid, payload).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -84,7 +92,7 @@ pub async fn get_document(
     service: State<'_, DocumentService>,
     app: State<'_, AppState>,
     document_id: String,
-) -> CommandResult<DocumentDto> {
+) -> Result<DocumentDto, String> {
     let bid = app.business_id.read().unwrap().clone();
-    to_command_result(service.get(&bid, &document_id).await)
+    service.get(&bid, &document_id).await.map_err(|e| e.to_string())
 }

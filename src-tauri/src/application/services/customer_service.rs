@@ -8,6 +8,7 @@ use crate::domain::entities::Customer;
 use crate::domain::errors::DomainError;
 use crate::domain::events::CustomerEvent;
 use crate::domain::value_objects::PrefixedId;
+use serde_json;
 
 pub struct CustomerService {
     uow: Arc<dyn UnitOfWork>,
@@ -25,7 +26,7 @@ impl CustomerService {
     ) -> Result<CustomerDto, DomainError> {
         let bid = PrefixedId::parse(business_id)?;
         let mut tx = self.uow.begin().await?;
-        let mut customer = Customer::new(bid, cmd.name.clone(), cmd.is_walkin)?;
+        let mut customer = Customer::new(bid.clone(), cmd.name.clone(), cmd.is_walkin)?;
         customer.phone = cmd.phone;
         customer.whatsapp = cmd.whatsapp;
         customer.email = cmd.email;
@@ -38,14 +39,16 @@ impl CustomerService {
         customer.notes = cmd.notes;
 
         tx.customers().save(&mut customer).await?;
+        let after_json = serde_json::to_string(&customer).ok();
         tx.audit_logs()
             .record(crate::domain::ports::audit_repo::AuditRecord {
+                business_id: bid.to_string(),
                 entity_type: "customer".into(),
                 entity_id: customer.id.as_str().to_string(),
                 action: CustomerEvent::Created { customer_id: customer.id.clone() }.action().into(),
                 actor: "owner".into(),
                 before_json: None,
-                after_json: None,
+                after_json,
                 note: None,
                 device_origin: "desktop".into(),
             })
@@ -76,15 +79,18 @@ impl CustomerService {
         customer.state = cmd.state;
         customer.postal_code = cmd.postal_code;
         customer.country = cmd.country;
+        let before_json = serde_json::to_string(&customer).ok();
         tx.customers().save(&mut customer).await?;
+        let after_json = serde_json::to_string(&customer).ok();
         tx.audit_logs()
             .record(crate::domain::ports::audit_repo::AuditRecord {
+                business_id: cid.to_string(),
                 entity_type: "customer".into(),
                 entity_id: customer.id.as_str().to_string(),
                 action: CustomerEvent::Updated { customer_id: customer.id.clone() }.action().into(),
                 actor: "owner".into(),
-                before_json: None,
-                after_json: None,
+                before_json,
+                after_json,
                 note: None,
                 device_origin: "desktop".into(),
             })
@@ -108,15 +114,26 @@ impl CustomerService {
         business_id: &str,
         customer_id: &str,
     ) -> Result<(), DomainError> {
+        let cid = PrefixedId::parse(customer_id)?;
         let mut tx = self.uow.begin().await?;
+        let customer = tx
+            .customers()
+            .find_by_id(cid.as_str())
+            .await?
+            .ok_or_else(|| DomainError::NotFound {
+                entity: "customer".into(),
+                id: customer_id.to_string(),
+            })?;
+        let before_json = serde_json::to_string(&customer).ok();
         tx.customers().soft_delete(customer_id).await?;
         tx.audit_logs()
             .record(crate::domain::ports::audit_repo::AuditRecord {
+                business_id: business_id.to_string(),
                 entity_type: "customer".into(),
                 entity_id: customer_id.to_string(),
-                action: CustomerEvent::Deleted { customer_id: PrefixedId::parse(customer_id)? }.action().into(),
+                action: CustomerEvent::Deleted { customer_id: cid }.action().into(),
                 actor: "owner".into(),
-                before_json: None,
+                before_json,
                 after_json: None,
                 note: None,
                 device_origin: "desktop".into(),

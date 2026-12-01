@@ -1,7 +1,7 @@
 use crate::domain::errors::DomainError;
 use crate::domain::value_objects::{Money, PrefixedId};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct LineItem {
     pub id: PrefixedId,
     pub document_id: PrefixedId,
@@ -99,5 +99,97 @@ impl MoneySnapshot {
             tax_cents: tax,
             total_cents: total,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn line_item_total_calculation() {
+        let li = LineItem::new(
+            PrefixedId::new_document(),
+            0,
+            "Widget".to_string(),
+            2.0,
+            5000, // $50.00
+            10.0, // 10% discount
+            10.0, // 10% tax
+            None,
+        )
+        .unwrap();
+
+        // subtotal = 2 * 5000 = 10000
+        assert_eq!(li.subtotal_cents(), 10000);
+        // discount = 10000 * 10% = 1000
+        assert_eq!(li.discount_cents(), 1000);
+        // subtotal after disc = 10000 - 1000 = 9000
+        assert_eq!(li.subtotal_after_disc_cents(), 9000);
+        // tax = 9000 * 10% = 900
+        assert_eq!(li.tax_cents(), 900);
+        // total = 9000 + 900 = 9900
+        assert_eq!(li.total_cents(), 9900);
+    }
+
+    #[test]
+    fn line_item_validation_rejects_zero_qty() {
+        let res = LineItem::new(
+            PrefixedId::new_document(),
+            0,
+            "Test".to_string(),
+            0.0,
+            1000,
+            0.0,
+            0.0,
+            None,
+        );
+        assert!(res.is_err());
+    }
+
+    #[test]
+    fn line_item_validation_rejects_discount_over_100() {
+        let res = LineItem::new(
+            PrefixedId::new_document(),
+            0,
+            "Test".to_string(),
+            1.0,
+            1000,
+            150.0, // > 100%
+            0.0,
+            None,
+        );
+        assert!(res.is_err());
+    }
+
+    #[test]
+    fn money_snapshot_from_items() {
+        let li1 = LineItem::new(
+            PrefixedId::new_document(),
+            0,
+            "Item 1".to_string(),
+            1.0,
+            10000,
+            0.0,
+            0.0,
+            None,
+        )
+        .unwrap();
+        let li2 = LineItem::new(
+            PrefixedId::new_document(),
+            1,
+            "Item 2".to_string(),
+            2.0,
+            5000,
+            0.0,
+            0.0,
+            None,
+        )
+        .unwrap();
+
+        let snapshot = MoneySnapshot::from_items(&[li1, li2]);
+        // subtotal = 10000 + 10000 = 20000
+        assert_eq!(snapshot.subtotal_cents, 20000);
+        assert_eq!(snapshot.total_cents, 20000);
     }
 }

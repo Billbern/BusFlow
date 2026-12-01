@@ -60,15 +60,30 @@ impl TraceService {
 
         Ok(DocumentTraceDto {
             document: document_to_dto_trace(&doc),
-            ancestors: ancestors.into_iter().map(document_to_dto_trace).collect(),
-            descendants: descendants.into_iter().map(document_to_dto_trace).collect(),
-            line_items: line_items.into_iter().map(|li| line_item_to_dto_trace(&li)).collect(),
+            ancestors: ancestors
+                .into_iter()
+                .map(|doc| document_to_dto_trace(&doc))
+                .collect(),
+            descendants: descendants
+                .into_iter()
+                .map(|doc| document_to_dto_trace(&doc))
+                .collect(),
+            line_items: line_items
+                .into_iter()
+                .map(|li| line_item_to_dto_trace(&li))
+                .collect(),
             stock_movements: stock_movements
                 .into_iter()
-                .map(stock_movement_to_dto)
+                .map(|sm| stock_movement_to_dto(&sm))
                 .collect(),
-            payments: payments.into_iter().map(payment_to_dto).collect(),
-            audit_events: audit_rows.into_iter().map(audit_row_to_dto).collect(),
+            payments: payments
+                .into_iter()
+                .map(|p| payment_to_dto(&p))
+                .collect(),
+            audit_events: audit_rows
+                .into_iter()
+                .map(|row| audit_row_to_dto(&row))
+                .collect(),
         })
     }
 

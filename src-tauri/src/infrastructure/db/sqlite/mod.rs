@@ -11,7 +11,7 @@ pub async fn create_pool(path: &str) -> Result<sqlx::SqlitePool, sqlx::Error> {
         .filename(path)
         .create_if_missing(true)
         .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
-        .bus_timeout(Duration::from_secs(5));
+        .busy_timeout(Duration::from_secs(5));
 
     let pool = SqlitePoolOptions::new()
         .max_connections(1) // single writer per ARCH-D2 / DB-P8

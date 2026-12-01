@@ -8,6 +8,7 @@ use async_trait::async_trait;
 /// A generic audit record. The application layer builds this from domain events.
 #[derive(Debug, Clone)]
 pub struct AuditRecord {
+    pub business_id: String,
     pub entity_type: String, // business | customer | product | document | line_item | payment | stock_movement
     pub entity_id: String,
     pub action: String, // create | update | issue | void | delete | restore | reverse | convert | pay
@@ -30,9 +31,15 @@ pub trait AuditRepository: Send {
     /// Generic audit record (used for customer/product/payment/stock events).
     async fn record(&mut self, record: AuditRecord) -> Result<(), DomainError>;
     async fn list_for_business(
-        &self,
+        &mut self,
         business_id: &str,
         entity_type: Option<&str>,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<crate::infrastructure::db::sqlite::models::AuditEventRow>, DomainError>;
+    async fn list_for_entity(
+        &mut self,
+        entity_id: &str,
         limit: i64,
         offset: i64,
     ) -> Result<Vec<crate::infrastructure::db::sqlite::models::AuditEventRow>, DomainError>;

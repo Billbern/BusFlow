@@ -8,6 +8,7 @@ use crate::domain::entities::Product;
 use crate::domain::errors::DomainError;
 use crate::domain::events::ProductEvent;
 use crate::domain::value_objects::PrefixedId;
+use serde_json;
 
 pub struct ProductService {
     uow: Arc<dyn UnitOfWork>,
@@ -26,7 +27,7 @@ impl ProductService {
         let bid = PrefixedId::parse(business_id)?;
         let mut tx = self.uow.begin().await?;
         let mut product = Product::new(
-            bid,
+            bid.clone(),
             cmd.name.clone(),
             cmd.sku,
             cmd.default_price_cents,
@@ -34,14 +35,16 @@ impl ProductService {
             cmd.track_stock,
         )?;
         tx.products().save(&mut product).await?;
+        let after_json = serde_json::to_string(&product).ok();
         tx.audit_logs()
             .record(crate::domain::ports::audit_repo::AuditRecord {
+                business_id: bid.to_string(),
                 entity_type: "product".into(),
                 entity_id: product.id.as_str().to_string(),
                 action: ProductEvent::Created { product_id: product.id.clone() }.action().into(),
                 actor: "owner".into(),
                 before_json: None,
-                after_json: None,
+                after_json,
                 note: None,
                 device_origin: "desktop".into(),
             })
@@ -72,15 +75,18 @@ impl ProductService {
             cmd.unit,
             cmd.track_stock,
         )?;
+        let before_json = serde_json::to_string(&product).ok();
         tx.products().save(&mut product).await?;
+        let after_json = serde_json::to_string(&product).ok();
         tx.audit_logs()
             .record(crate::domain::ports::audit_repo::AuditRecord {
+                business_id: business_id.to_string(),
                 entity_type: "product".into(),
                 entity_id: product.id.as_str().to_string(),
                 action: ProductEvent::Updated { product_id: product.id.clone() }.action().into(),
                 actor: "owner".into(),
-                before_json: None,
-                after_json: None,
+                before_json,
+                after_json,
                 note: None,
                 device_origin: "desktop".into(),
             })
@@ -100,7 +106,10 @@ impl ProductService {
             .list_for_business(business_id, include_inactive, 1000, 0)
             .await?;
         tx.commit().await?;
-        Ok(products.into_iter().map(product_to_dto).collect())
+        Ok(products
+            .into_iter()
+            .map(|p| product_to_dto(&p))
+            .collect())
     }
 
     pub async fn soft_delete(
@@ -108,15 +117,26 @@ impl ProductService {
         business_id: &str,
         product_id: &str,
     ) -> Result<(), DomainError> {
+        let pid = PrefixedId::parse(product_id)?;
         let mut tx = self.uow.begin().await?;
+        let product = tx
+            .products()
+            .find_by_id(pid.as_str())
+            .await?
+            .ok_or_else(|| DomainError::NotFound {
+                entity: "product".into(),
+                id: product_id.to_string(),
+            })?;
+        let before_json = serde_json::to_string(&product).ok();
         tx.products().soft_delete(product_id).await?;
         tx.audit_logs()
             .record(crate::domain::ports::audit_repo::AuditRecord {
+                business_id: business_id.to_string(),
                 entity_type: "product".into(),
                 entity_id: product_id.to_string(),
-                action: ProductEvent::Deleted { product_id: PrefixedId::parse(product_id)? }.action().into(),
+                action: ProductEvent::Deleted { product_id: pid }.action().into(),
                 actor: "owner".into(),
-                before_json: None,
+                before_json,
                 after_json: None,
                 note: None,
                 device_origin: "desktop".into(),
@@ -128,7 +148,7 @@ impl ProductService {
 
     pub async fn recompute_stock(
         &self,
-        business_id: &str,
+        _business_id: &str,
         product_id: &str,
     ) -> Result<f64, DomainError> {
         let mut tx = self.uow.begin().await?;

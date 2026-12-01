@@ -10,6 +10,7 @@ use crate::domain::value_objects::{
     DocumentStatus, DocumentType, PaymentMethod, PrefixedId, UtcTimestamp,
 };
 use chrono::Utc;
+use serde_json;
 
 /// IssueDocumentService: claims a doc number, transitions Draft->Sent, persists,
 /// and flushes domain events to the audit log — all in one transaction.
@@ -73,7 +74,8 @@ impl PostPaymentService {
     pub async fn execute(&self, cmd: PostPaymentCommand) -> Result<(), DomainError> {
         let invoice_id = PrefixedId::parse(&cmd.invoice_id)?;
         let amount_cents = cmd.amount_cents;
-        let method: PaymentMethod = cmd.method.parse().map_err(|e: DomainError| e)?;
+        let method: PaymentMethod = PaymentMethod::from_str(&cmd.method)
+            .map_err(|e: DomainError| e)?;
         let paid_at = UtcTimestamp::now();
 
         let mut tx = self.uow.begin().await?;
@@ -150,13 +152,19 @@ impl PostPaymentService {
         // 6. Reliable signals: flush audit events for both documents + payment
         tx.flush_document_events(&invoice).await?;
         tx.flush_document_events(&receipt).await?;
+        let after_json = serde_json::to_string(&payment).ok();
         tx.audit_logs()
-            .record_payment_event(
-                &invoice.business_id.as_str(),
-                payment.id.as_str(),
-                "pay",
-                cmd.method_note.clone(),
-            )
+            .record(crate::domain::ports::audit_repo::AuditRecord {
+                business_id: invoice.business_id.as_str().to_string(),
+                entity_type: "payment".into(),
+                entity_id: payment.id.as_str().to_string(),
+                action: "pay".into(),
+                actor: "owner".into(),
+                before_json: None,
+                after_json,
+                note: cmd.method_note.clone(),
+                device_origin: "desktop".into(),
+            })
             .await?;
 
         // 7. Commit — if anything above failed, everything rolls back

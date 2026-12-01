@@ -63,7 +63,7 @@ impl DocumentService {
 
     pub async fn add_line_item(
         &self,
-        business_id: &str,
+        _business_id: &str,
         document_id: &str,
         li: CreateLineItemCommand,
     ) -> Result<LineItemDto, DomainError> {
@@ -89,13 +89,13 @@ impl DocumentService {
         tx.documents().save(&mut doc).await?;
         tx.flush_document_events(&doc).await?;
         tx.commit().await?;
-        let created = doc.lines.iter().find(|l| &l.id == id).unwrap();
+        let created = doc.lines.iter().find(|l| l.id == id).unwrap();
         Ok(line_item_to_dto(created, None, None))
     }
 
     pub async fn update_draft(
         &self,
-        business_id: &str,
+        _business_id: &str,
         cmd: UpdateDocumentCommand,
     ) -> Result<DocumentDto, DomainError> {
         let mut tx = self.uow.begin().await?;
@@ -142,7 +142,7 @@ impl DocumentService {
 
     pub async fn get(
         &self,
-        business_id: &str,
+        _business_id: &str,
         document_id: &str,
     ) -> Result<DocumentDto, DomainError> {
         let mut tx = self.uow.begin().await?;
@@ -156,6 +156,26 @@ impl DocumentService {
             })?;
         tx.commit().await?;
         Ok(document_to_dto(&doc, None, None, None, None))
+    }
+
+    /// Fetch the domain Document entity with line items hydrated (for PDF rendering).
+    pub async fn get_document_entity(
+        &self,
+        document_id: &str,
+    ) -> Result<crate::domain::entities::Document, DomainError> {
+        let mut tx = self.uow.begin().await?;
+        let mut doc = tx
+            .documents()
+            .find_by_id(document_id)
+            .await?
+            .ok_or_else(|| DomainError::NotFound {
+                entity: "document".into(),
+                id: document_id.to_string(),
+            })?;
+        let lines = tx.documents().find_line_items(document_id).await?;
+        doc.lines = lines;
+        tx.commit().await?;
+        Ok(doc)
     }
 
     pub async fn list(

@@ -1,31 +1,30 @@
-use crate::application::commands::*;
+use crate::application::commands::{
+    CreateBackupCommand, RestoreBackupCommand,
+};
+use crate::domain::ports::backup_service::BackupService;
 use crate::presentation::tauri_commands::AppState;
 use tauri::State;
 
 #[tauri::command]
 pub async fn create_backup(
-    app: State<'_, AppState>,
+    _app: State<'_, AppState>,
     service: State<'_, crate::infrastructure::backup::BackupServiceImpl>,
     payload: CreateBackupCommand,
-) -> CommandResult<String> {
-    let _ = app;
-    to_command_result(
-        service
-            .create_backup(&payload.passphrase, &payload.destination)
-            .await,
-    )
+) -> Result<String, String> {
+    service
+        .create_backup(&payload.passphrase, &payload.destination)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn restore_backup(
-    app: State<'_, AppState>,
+    _app: State<'_, AppState>,
     service: State<'_, crate::infrastructure::backup::BackupServiceImpl>,
     payload: RestoreBackupCommand,
-) -> CommandResult<bool> {
-    let _ = app;
-    to_command_result(
-        service
-            .restore_backup(&payload.archive_path, &payload.passphrase)
-            .await,
-    )
+) -> Result<bool, String> {
+    service
+        .restore_backup(&payload.archive_path, &payload.passphrase)
+        .await
+        .map_err(|e| e.to_string())
 }

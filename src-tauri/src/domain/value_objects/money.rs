@@ -44,3 +44,28 @@ impl TryFrom<i64> for Money {
         Ok(Self(cents))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn money_as_str_formats_correctly() {
+        assert_eq!(Money::from_cents(10000).as_str(), "100.00");
+        assert_eq!(Money::from_cents(500).as_str(), "5.00");
+        assert_eq!(Money::from_cents(0).as_str(), "0.00");
+        assert_eq!(Money::from_cents(-2500).as_str(), "-25.00");
+    }
+
+    #[test]
+    fn money_zero() {
+        assert_eq!(Money::zero().as_cents(), 0);
+    }
+
+    #[test]
+    fn money_comparison() {
+        assert!(Money::from_cents(200) > Money::from_cents(100));
+        assert!(Money::from_cents(100) < Money::from_cents(200));
+        assert_eq!(Money::from_cents(100), Money::from_cents(100));
+    }
+}

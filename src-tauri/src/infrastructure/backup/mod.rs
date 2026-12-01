@@ -1,7 +1,7 @@
 pub mod crypto;
 
 use crate::domain::errors::DomainError;
-use crate::domain::ports::BackupService;
+use crate::domain::ports::backup_service::BackupService;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -99,7 +99,7 @@ impl BackupService for BackupServiceImpl {
         // Split manifest and db
         let (manifest_part, db_part) = split_payload(&payload)?;
 
-        let _manifest: BackupManifest = serde_json::from_str(manifest_part)
+        let _manifest: BackupManifest = serde_json::from_str(&manifest_part)
             .map_err(|e| DomainError::Validation(format!("Invalid manifest: {e}")))?;
 
         // Write to a temp DB then swap atomically
