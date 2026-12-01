@@ -1,8 +1,8 @@
 {
   "app": {
-    "name": "BusFlow",
+    "name": "Ledgr",
     "tagline": "Traceability for your business",
-    "footer": "BusFlow · Offline-first traceability"
+    "footer": "Ledgr · Offline-first traceability"
   },
   "nav": {
     "dashboard": "Dashboard",

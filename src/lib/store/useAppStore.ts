@@ -25,7 +25,7 @@ export const useAppStore = create<AppState>()(
       setSetupComplete: (complete) => set({ setupComplete: complete }),
     }),
     {
-      name: 'busflow-app-store',
+      name: 'ledgr-app-store',
       storage: createJSONStorage(() => localStorage),
     }
   )

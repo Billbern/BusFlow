@@ -41,8 +41,8 @@ impl BackupService for BackupServiceImpl {
         passphrase: &str,
         destination: &str,
     ) -> Result<String, DomainError> {
-        let db_path = std::env::var("BUSFLOW_DB_PATH")
-            .unwrap_or_else(|_| "busflow.db".to_string());
+        let db_path = std::env::var("LEDGR_DB_PATH")
+            .unwrap_or_else(|_| "ledgr.db".to_string());
         if !Path::new(&db_path).exists() {
             return Err(DomainError::Validation("No database file to back up".into()));
         }
@@ -103,8 +103,8 @@ impl BackupService for BackupServiceImpl {
             .map_err(|e| DomainError::Validation(format!("Invalid manifest: {e}")))?;
 
         // Write to a temp DB then swap atomically
-        let db_path = std::env::var("BUSFLOW_DB_PATH")
-            .unwrap_or_else(|_| "busflow.db".to_string());
+        let db_path = std::env::var("LEDGR_DB_PATH")
+            .unwrap_or_else(|_| "ledgr.db".to_string());
         let tmp_path = format!("{db_path}.restore_tmp");
         fs::write(&tmp_path, &db_part)
             .map_err(|e| DomainError::Io(e.to_string()))?;

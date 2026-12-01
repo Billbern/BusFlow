@@ -1,5 +1,5 @@
 [package]
-name = "busflow"
+name = "ledgr"
 version = "0.1.0"
 description = "Offline-first traceability layer for small business transactions"
 edition = "2021"

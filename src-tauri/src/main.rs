@@ -41,10 +41,10 @@ pub fn run() {
                 .app_data_dir()
                 .expect("failed to resolve app data dir");
             std::fs::create_dir_all(&app_dir).expect("failed to create app data dir");
-            let db_path = app_dir.join("busflow.db");
+            let db_path = app_dir.join("ledgr.db");
             let db_path_str = db_path.to_string_lossy().to_string();
 
-            let db_path_str = std::env::var("BUSFLOW_DB_PATH").unwrap_or(db_path_str);
+            let db_path_str = std::env::var("LEDGR_DB_PATH").unwrap_or(db_path_str);
 
             let pool = tokio::runtime::Handle::current()
                 .block_on(create_pool(&db_path_str))

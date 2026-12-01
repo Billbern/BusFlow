@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('BusFlow Traceability E2E Tests', () => {
+test.describe('Ledgr Traceability E2E Tests', () => {
   test('CRITICAL-1: Install to first invoice issued and PDF exported', async ({ page }) => {
     await page.goto('/setup');
     await page.fill('input[name="name"]', 'Test Business');
