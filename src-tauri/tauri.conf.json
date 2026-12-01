@@ -27,6 +27,12 @@
     "bundle": {
         "active": true,
         "targets": "all",
-        "icon": ["icons/favicon-32x32.png", "icons/android-chrome-192x192.png", "icons/android-chrome-512x512.png", "icons/icon.icns", "icons/icon.ico"]
+        "icon": [
+            "../icons/favicon-32x32.png", 
+            "../icons/android-chrome-192x192.png", 
+            "../icons/android-chrome-512x512.png", 
+            "../icons/icon.icns", 
+            "../icons/icon.ico"
+        ]
     }
 }
