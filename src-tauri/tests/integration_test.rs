@@ -188,6 +188,6 @@ async fn test_prevent_editing_issued_document() {
         notes: Some("Trying to edit issued".to_string()),
     };
 
-    let res = doc_service.update_draft("biz_1", cmd).await;
+    let res = _doc_service.update_draft("biz_1", cmd).await;
     assert!(res.is_err());
 }

@@ -1,0 +1,8 @@
+// Ledgr Windows Application Manifest Resource
+// Embeds the application manifest with Common Controls v6.0 and Windows 10 compatibility.
+// The manifest provides:
+//   - Common Controls v6.0 (required for TaskDialogIndirect)
+//   - Windows 10 / Windows 11 compatibility declaration
+//   - DPI awareness settings
+
+1 24 "ledgr.manifest"
