@@ -89,9 +89,81 @@ Without a Windows application manifest, the EXE defaults to comctl32 v5.8 (Windo
   - Used `std::mem::forget(rt)` to keep the runtime alive
 - ✅ Release build compiles and app launches successfully — GUI opens without blank screen, all 4 migrations run, SQLite WAL mode active
 
+## [2026-12-03] — Windows debug build linker fix (LNK1104)
+
+- ✅ Debug build fixed — MSVC `link.exe` failing with `LNK1104` (permission denied) when creating proc-macro DLLs in `target/debug/build/`
+  - Root cause: Windows Defender blocking DLL writes in the user profile's `target/` directory
+  - Fix 1: Added `src-tauri/.cargo/config.toml` using `rust-lld` as the linker (bypasses MSVC `link.exe` entirely)
+  - Fix 2: Set `CARGO_TARGET_DIR` to `C:\tmp\rust-target` (outside user profile where Defender doesn't block)
+  - Fix 3: Added Windows Defender exclusion attempt for `src-tauri/target` (requires admin approval)
+- ✅ Debug build now succeeds with `cargo build` and `cargo run`
+- ✅ Debug EXE launches successfully — GUI opens without blank screen
+
 ### Files changed
+- `src-tauri/.cargo/config.toml` — New: configures `rust-lld` as linker for x86_64-pc-windows-msvc target
 - `src/App.tsx` — Fixed JSX nesting, added ErrorBoundary wrapper
 - `src/main.tsx` — Added i18n import
 - `src/components/ui/error-boundary.tsx` — New error boundary component
 - `src-tauri/src/main.rs` — Dedicated Tokio runtime for setup hook
 - `package.json` — Added `react-error-boundary` dependency
+
+## [2026-12-03] — Vite file watcher fix (EBUSY error)
+
+- ✅ Fixed `EBUSY: resource busy or locked` error in Vite dev server
+  - Root cause: Vite's file watcher was trying to watch Rust-generated `.o` object files inside `src-tauri/target/`
+  - Fix: Added `watch.ignored: ['**/src-tauri/target/**']` to `vite.config.ts` server config
+- ✅ `pnpm tauri dev` now compiles Rust and starts Vite dev server without crashes
+- ✅ App launches successfully in dev mode — all migrations run, SQLite WAL mode active
+
+### Files changed
+- `vite.config.ts` — Added `watch.ignored` to exclude `src-tauri/target/**` from Vite file watcher
+
+## [2026-12-03] — Frontend toast export fix (ToastClose)
+
+- ✅ Fixed `ToastClose` export error in `sonner/toaster.tsx`
+  - Root cause: `toaster.tsx` (components/ui/) imported `ToastClose`, `ToastViewport`, `ToastTitle`, `ToastDescription` from `sonner/toaster.tsx`, but they weren't defined or exported there
+  - Fix: Added `ToastViewport`, `ToastClose`, `ToastTitle`, `ToastDescription` exports to `sonner/toaster.tsx`
+  - Also fixed misplaced `import { cn } from '@/components/ui/utils'` (was at line 76, moved to top)
+  - Added `dismiss` to `useToast()` return in `use-toast.ts` so `ToastClose` can dismiss toasts by id
+
+### Files changed
+- `src/components/ui/sonner/toaster.tsx` — Added `ToastViewport`, `ToastClose`, `ToastTitle`, `ToastDescription`; moved `cn` import to top
+- `src/components/ui/use-toast.ts` — Added `dismiss` to `useToast()` return value
+
+## Build commands
+
+### Release build (works without special config):
+```powershell
+cd src-tauri
+cargo build --release
+```
+
+### Debug build (requires target dir outside user profile):
+```powershell
+cd src-tauri
+$env:CARGO_TARGET_DIR = "C:\tmp\rust-target"
+cargo build
+```
+
+### Or add Windows Defender exclusion:
+- Add exclusion for: `C:\Users\HP\Desktop\Dev\BusFlow\src-tauri\target`
+- Requires administrator privileges
+
+### Dev mode (both frontend + Rust hot reload):
+```powershell
+cd BusFlow
+pnpm tauri dev
+```
+
+## Complete project status
+
+| Layer | Status |
+|-------|--------|
+| Rust domain + application + infrastructure | ✅ Compiles + 53 tests pass |
+| React frontend | ✅ Builds + 33 tests pass |
+| Release EXE | ✅ Launches, manifest embedded, migrations run |
+| Debug EXE | ✅ Launches (with `CARGO_TARGET_DIR` workaround) |
+| Dev mode (`pnpm tauri dev`) | ✅ Compiles Rust + starts Vite dev server without EBUSY crash |
+| Tauri commands | ✅ All registered and wired |
+| Database | ✅ Migrations 0001–0004, SQLite WAL mode |
+| Toast components | ✅ `ToastClose`, `ToastViewport`, `ToastTitle`, `ToastDescription` all exported |

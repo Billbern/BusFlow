@@ -97,6 +97,7 @@ function useToast() {
 
   return {
     toast,
+    dismiss: (id: string) => dispatch({ type: 'DISMISS', toastId: id }),
     toasts: state.toasts,
   };
 }

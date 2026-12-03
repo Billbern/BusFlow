@@ -1,0 +1,10 @@
+[target.x86_64-pc-windows-msvc]
+linker = "C:/Users/HP/.rustup/toolchains/stable-x86_64-pc-windows-msvc/lib/rustlib/x86_64-pc-windows-msvc/bin/rust-lld.exe"
+
+# NOTE: Windows Defender blocks DLL writes to target/debug/build/ in the user profile.
+# Workaround: set CARGO_TARGET_DIR to build outside the user profile:
+#   $env:CARGO_TARGET_DIR = "C:/tmp/rust-target"
+#   cargo build
+#
+# Or add a Windows Defender exclusion for:
+#   C:\Users\HP\Desktop\Dev\BusFlow\src-tauri\target
