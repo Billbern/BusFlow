@@ -5,18 +5,14 @@ fn main() {
 
     #[cfg(target_os = "windows")]
     {
-        // Only embed Windows resources (manifest with Common Controls v6.0)
-        // for release builds. Debug/test builds don't need the application
-        // manifest and embedding it can cause side-by-side configuration
-        // errors in the test harness.
-        let profile = std::env::var("PROFILE").unwrap_or_default();
-        if profile != "release" {
-            return;
-        }
-
-        // Compile Windows resources (.rc -> .res) and link them into the binary.
+        // Compile Windows resources (.rc -> .res) and link them into the binary
+        // for ALL build profiles (debug + release).
+        //
         // This embeds the application manifest with Common Controls v6.0,
-        // which is required for TaskDialogIndirect (comctl32 v6).
+        // which is required for TaskDialogIndirect (comctl32 v6). Without this
+        // manifest, Windows defaults to comctl32 v5.8 (XP era), which lacks
+        // TaskDialogIndirect and causes STATUS_ENTRYPOINT_NOT_FOUND (0xc0000139)
+        // at launch.
         let out_dir = std::env::var("OUT_DIR").unwrap();
         let res_path = format!("{}/ledgr.res", out_dir);
 

@@ -70,10 +70,11 @@ Without a Windows application manifest, the EXE defaults to comctl32 v5.8 (Windo
 - ✅ `cargo build --release` passes cleanly
 - ✅ Release EXE starts without "side-by-side configuration is incorrect" error (0x14001 resolved)
 - ✅ Release EXE manifest embedded: `Common-Controls` + `asm.v1` namespace confirmed present
-- ✅ App launches successfully — no Tokio reactor panic, all 4 migrations run, SQLite WAL mode active
+- ✅ Debug EXE manifest embedded: `Common-Controls` + `asm.v1` namespace confirmed present (build.rs now embeds manifest for ALL profiles)
+- ✅ App launches successfully in both debug and release — no `STATUS_ENTRYPOINT_NOT_FOUND` (0xc0000139), no Tokio reactor panic, all 4 migrations run, SQLite WAL mode active
 - ✅ `cargo test` passes (50 unit + 3 integration tests)
 - ✅ Frontend `vite build` + `vitest run` (33 tests) pass
-- Manifest is only embedded in **release** builds (not debug/test) to avoid SxS errors in the test harness
+- Manifest is embedded for **all** Windows build profiles (debug + release) via `build.rs`
 - The simplified manifest (Common Controls v6.0 + trustInfo only, no compatibility/windowsSettings sections) avoids SxS validation errors
 
 ## [2026-12-02] — Frontend blank screen fix + runtime crash fix
@@ -93,5 +94,4 @@ Without a Windows application manifest, the EXE defaults to comctl32 v5.8 (Windo
 - `src/main.tsx` — Added i18n import
 - `src/components/ui/error-boundary.tsx` — New error boundary component
 - `src-tauri/src/main.rs` — Dedicated Tokio runtime for setup hook
-- `src-tauri/Cargo.toml` — Added `react-error-boundary` (frontend) — wait, that's frontend. Rust Cargo.toml unchanged.
 - `package.json` — Added `react-error-boundary` dependency
