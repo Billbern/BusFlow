@@ -2,7 +2,6 @@ use std::sync::Arc;
 
 use crate::application::commands::*;
 use crate::application::dtos::*;
-use crate::application::ports::unit_of_work::to_command_result;
 use crate::application::ports::UnitOfWork;
 use crate::domain::entities::Customer;
 use crate::domain::errors::DomainError;
@@ -59,7 +58,7 @@ impl CustomerService {
 
     pub async fn update(
         &self,
-        business_id: &str,
+        _business_id: &str,
         cmd: UpdateCustomerCommand,
     ) -> Result<CustomerDto, DomainError> {
         let cid = PrefixedId::parse(&cmd.customer_id)?;

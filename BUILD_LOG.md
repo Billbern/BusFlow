@@ -63,5 +63,35 @@ Without a Windows application manifest, the EXE defaults to comctl32 v5.8 (Windo
 
 ### Files changed
 - `src-tauri/resources.rc` — new
-- `src-tauri/ledgr.manifest` — new
-- `src-tauri/build.rs` — updated (Windows resource compilation)
+- `src-tauri/ledgr.manifest` — new (simplified to minimal Common Controls v6.0 manifest to avoid SxS errors)
+- `src-tauri/build.rs` — updated (Windows resource compilation; only embeds manifest in release builds to avoid test binary SxS issues)
+
+### Verification
+- ✅ `cargo build --release` passes cleanly
+- ✅ Release EXE starts without "side-by-side configuration is incorrect" error (0x14001 resolved)
+- ✅ Release EXE manifest embedded: `Common-Controls` + `asm.v1` namespace confirmed present
+- ✅ App launches successfully — no Tokio reactor panic, all 4 migrations run, SQLite WAL mode active
+- ✅ `cargo test` passes (50 unit + 3 integration tests)
+- ✅ Frontend `vite build` + `vitest run` (33 tests) pass
+- Manifest is only embedded in **release** builds (not debug/test) to avoid SxS errors in the test harness
+- The simplified manifest (Common Controls v6.0 + trustInfo only, no compatibility/windowsSettings sections) avoids SxS validation errors
+
+## [2026-12-02] — Frontend blank screen fix + runtime crash fix
+
+- ✅ Fixed blank white screen on app launch
+  - Added `src/components/ui/error-boundary.tsx` — React error boundary wrapping all routes to catch render errors
+  - Fixed JSX nesting in `src/App.tsx` — `<Route path="/">` now properly closed with `</Route>` around nested routes
+  - Added `import i18n from './lib/i18n'` in `src/main.tsx` to initialize i18next before render
+  - Installed `react-error-boundary` dependency
+- ✅ Fixed Tokio reactor panic in setup hook
+  - `src-tauri/src/main.rs` — Created dedicated `tokio::runtime::Runtime` for async setup (pool creation + migrations) instead of using `Handle::current().block_on()` which panics in Tauri's synchronous setup hook
+  - Used `std::mem::forget(rt)` to keep the runtime alive
+- ✅ Release build compiles and app launches successfully — GUI opens without blank screen, all 4 migrations run, SQLite WAL mode active
+
+### Files changed
+- `src/App.tsx` — Fixed JSX nesting, added ErrorBoundary wrapper
+- `src/main.tsx` — Added i18n import
+- `src/components/ui/error-boundary.tsx` — New error boundary component
+- `src-tauri/src/main.rs` — Dedicated Tokio runtime for setup hook
+- `src-tauri/Cargo.toml` — Added `react-error-boundary` (frontend) — wait, that's frontend. Rust Cargo.toml unchanged.
+- `package.json` — Added `react-error-boundary` dependency

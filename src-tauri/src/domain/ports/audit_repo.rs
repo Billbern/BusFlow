@@ -1,8 +1,5 @@
-use crate::domain::entities::payment::Payment;
-use crate::domain::entities::stock_movement::StockMovement;
 use crate::domain::events::DocumentEvent;
 use crate::domain::errors::DomainError;
-use crate::domain::value_objects::PrefixedId;
 use async_trait::async_trait;
 
 /// A generic audit record. The application layer builds this from domain events.

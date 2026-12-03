@@ -18,7 +18,7 @@ use ledgr::application::services::{
     stock_service::StockService, trace_service::TraceService,
 };
 use ledgr::application::ports::unit_of_work::ArcUoW;
-use ledgr::domain::value_objects::{DocumentType, PrefixedId, UtcTimestamp};
+use ledgr::domain::value_objects::{DocumentType, PrefixedId};
 use ledgr::domain::ports::{BackupService, PdfService};
 use ledgr::infrastructure::backup::BackupServiceImpl;
 use ledgr::infrastructure::db::sqlite::{create_pool, run_migrations};
@@ -29,6 +29,7 @@ use chrono::Utc;
 use sqlx::SqlitePool;
 use tauri::Manager;
 use std::sync::{Arc, RwLock};
+use tokio::runtime::Runtime;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -46,13 +47,16 @@ pub fn run() {
 
             let db_path_str = std::env::var("LEDGR_DB_PATH").unwrap_or(db_path_str);
 
-            let pool = tokio::runtime::Handle::current()
+            // Create a Tokio runtime for async setup operations.
+            // Tauri's setup hook is synchronous, so Handle::current() would panic.
+            let rt = Runtime::new().expect("failed to create Tokio runtime");
+            let pool = rt
                 .block_on(create_pool(&db_path_str))
                 .expect("failed to open SQLite database");
-
-            tokio::runtime::Handle::current()
-                .block_on(run_migrations(&pool))
+            rt.block_on(run_migrations(&pool))
                 .expect("failed to run migrations");
+            // Keep the runtime alive for any background tasks spawned by the pool.
+            std::mem::forget(rt);
 
             let uow: ArcUoW = Arc::new(SqliteUow::new(pool.clone()));
             let pdf_adapter = Arc::new(PdfAdapter::new());

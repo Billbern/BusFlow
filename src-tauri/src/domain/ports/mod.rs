@@ -10,7 +10,6 @@ pub use pdf_service::PdfService;
 
 use crate::domain::entities::{Customer, Payment, Product, StockMovement};
 use crate::domain::errors::DomainError;
-use crate::domain::value_objects::{MovementType, PaymentMethod, PrefixedId};
 use async_trait::async_trait;
 
 #[async_trait]

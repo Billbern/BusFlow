@@ -1,4 +1,4 @@
-use crate::domain::value_objects::{Money, PrefixedId, UtcTimestamp};
+use crate::domain::value_objects::{Money, PrefixedId};
 
 /// Domain events are the "signals" raised by domain entities during mutation.
 /// The application layer collects them and persists them to the audit log inside

@@ -1,5 +1,5 @@
 use crate::domain::errors::DomainError;
-use crate::domain::value_objects::{Money, PrefixedId};
+use crate::domain::value_objects::PrefixedId;
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct LineItem {

@@ -2,7 +2,7 @@ use crate::domain::entities::line_item::{LineItem, MoneySnapshot};
 use crate::domain::errors::DomainError;
 use crate::domain::events::DocumentEvent;
 use crate::domain::value_objects::{
-    DocumentStatus, DocumentType, Money, PrefixedId, UtcTimestamp,
+    DocumentStatus, DocumentType, PrefixedId, UtcTimestamp,
 };
 
 /// Document is the aggregate root. It owns its line items and enforces the

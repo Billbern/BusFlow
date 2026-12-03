@@ -13,7 +13,7 @@ impl PostPaymentService {
 
     pub async fn execute(&self, payload: PostPaymentCommand) -> Result<(), DomainError> {
         let _ = payload;
-        let mut uow = self.uow.begin().await?;
+        let uow = self.uow.begin().await?;
         // TODO: implement payment posting
         uow.commit().await
     }

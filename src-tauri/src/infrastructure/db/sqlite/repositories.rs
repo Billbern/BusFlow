@@ -1,9 +1,8 @@
 use async_trait::async_trait;
 use chrono::Utc;
 use sqlx::SqliteConnection;
-use std::sync::Arc;
 
-use crate::application::ports::unit_of_work::{to_command_result, ArcUoW, TransactionContext, UoWBox, UnitOfWork};
+use crate::application::ports::unit_of_work::{TransactionContext, UoWBox, UnitOfWork};
 use crate::domain::entities::{
     Customer, Document, LineItem, Payment, Product, StockMovement,
 };
@@ -14,10 +13,9 @@ use crate::domain::ports::{
     ProductRepository, StockMovementRepository,
 };
 use crate::domain::value_objects::{
-    DocumentStatus, DocumentType, MovementType, PaymentMethod, PrefixedId, UtcTimestamp,
+    DocumentType, PrefixedId,
 };
 use crate::infrastructure::db::sqlite::models::*;
-use crate::infrastructure::db::sqlite::mappers::{parse_utc, parse_prefixed_id};
 
 
 

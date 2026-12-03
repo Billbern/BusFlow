@@ -1,8 +1,6 @@
 use crate::application::commands::CommandResult;
-use crate::application::dtos::*;
 use crate::domain::entities::Document;
 use crate::domain::errors::DomainError;
-use crate::domain::events::DocumentEvent;
 use crate::domain::ports::{
     AuditRepository, CustomerRepository, DocumentRepository, PaymentRepository,
     ProductRepository, StockMovementRepository,

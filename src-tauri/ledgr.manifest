@@ -6,25 +6,9 @@
     name="com.ledgr.app"
     type="win32"
   />
-  <description>Ledgr - Offline-first traceability layer for small business transactions</description>
-  
-  <!-- Windows 10 compatibility -->
-  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
-    <application>
-      <!-- Windows 10 -->
-      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
-      <!-- Windows 11 -->
-      <supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}"/>
-      <!-- Windows 8.1 -->
-      <supportedOS Id="{4a2f28e3-53b9-5441-9ba9-7cee73732c1a}"/>
-      <!-- Windows 8 -->
-      <supportedOS Id="{35138b9a-5d96-4fbd-8e2d-a2440225f93a}"/>
-      <!-- Windows 7 -->
-      <supportedOS Id="{35138b9a-5d96-4fbd-8e2d-a2440225f93a}"/>
-    </application>
-  </compatibility>
+  <description>Ledgr - Offline-first traceability layer</description>
 
-  <!-- Common Controls v6.0 for TaskDialogIndirect and visual styles -->
+  <!-- Common Controls v6.0 — provides TaskDialogIndirect and visual styles -->
   <dependency>
     <dependentAssembly>
       <assemblyIdentity
@@ -38,7 +22,6 @@
     </dependentAssembly>
   </dependency>
 
-  <!-- Request execution level -->
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges>
@@ -46,11 +29,4 @@
       </requestedPrivileges>
     </security>
   </trustInfo>
-
-  <!-- Enable visual styles -->
-  <application xmlns="urn:schemas-microsoft-com:asm.v3">
-    <windowsSettings>
-      <autoScaleDpi xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</autoScaleDpi>
-    </windowsSettings>
-  </application>
 </assembly>

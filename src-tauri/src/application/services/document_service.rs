@@ -2,15 +2,13 @@ use std::sync::Arc;
 
 use crate::application::commands::*;
 use crate::application::dtos::*;
-use crate::application::ports::unit_of_work::to_command_result;
 use crate::application::ports::UnitOfWork;
 use crate::domain::entities::line_item::LineItem;
 use crate::domain::errors::DomainError;
-use crate::domain::events::DocumentEvent;
 use crate::domain::value_objects::{
-    DocumentStatus, DocumentType, PrefixedId, UtcTimestamp,
+    DocumentType, PrefixedId, UtcTimestamp,
 };
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 
 pub struct DocumentService {
     uow: Arc<dyn UnitOfWork>,
@@ -121,7 +119,7 @@ impl DocumentService {
 
     pub async fn void_document(
         &self,
-        business_id: &str,
+        _business_id: &str,
         cmd: VoidDocumentCommand,
     ) -> Result<DocumentDto, DomainError> {
         let mut tx = self.uow.begin().await?;

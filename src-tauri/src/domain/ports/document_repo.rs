@@ -1,6 +1,6 @@
 use crate::domain::entities::{Document, LineItem};
 use crate::domain::errors::DomainError;
-use crate::domain::value_objects::{DocumentType, PrefixedId};
+use crate::domain::value_objects::DocumentType;
 use async_trait::async_trait;
 
 #[async_trait]

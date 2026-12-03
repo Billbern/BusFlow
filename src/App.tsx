@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ToastProvider } from '@/components/ui/toaster';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 
 // Lazy-loaded route components
 const Dashboard = React.lazy(() => import('@/routes/Dashboard').then((m) => ({ default: m.Dashboard })));
@@ -23,26 +24,28 @@ const BackupPage = React.lazy(() => import('@/routes/Backup').then((m) => ({ def
 function App() {
   return (
     <ToastProvider>
-      <Routes>
-        <Route path="/" element={<AppShell />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="documents" element={<DocumentsList />} />
-          <Route path="documents/new" element={<DocumentNew />} />
-          <Route path="documents/:id" element={<DocumentView />} />
-          <Route path="customers" element={<CustomersList />} />
-          <Route path="customers/new" element={<CustomerNew />} />
-          <Route path="customers/:id" element={<CustomerTimeline />} />
-          <Route path="products" element={<ProductsList />} />
-          <Route path="products/new" element={<ProductNew />} />
-          <Route path="products/:id/trace" element={<ProductTrace />} />
-          <Route path="payments/new" element={<PaymentsNew />} />
-          <Route path="search" element={<SearchPage />} />
-          <Route path="setup" element={<SetupPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="backup" element={<BackupPage />} />
-        </Route>
-      </Routes>
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<AppShell />}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="documents" element={<DocumentsList />} />
+            <Route path="documents/new" element={<DocumentNew />} />
+            <Route path="documents/:id" element={<DocumentView />} />
+            <Route path="customers" element={<CustomersList />} />
+            <Route path="customers/new" element={<CustomerNew />} />
+            <Route path="customers/:id" element={<CustomerTimeline />} />
+            <Route path="products" element={<ProductsList />} />
+            <Route path="products/new" element={<ProductNew />} />
+            <Route path="products/:id/trace" element={<ProductTrace />} />
+            <Route path="payments/new" element={<PaymentsNew />} />
+            <Route path="search" element={<SearchPage />} />
+            <Route path="setup" element={<SetupPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="backup" element={<BackupPage />} />
+          </Route>
+        </Routes>
+      </ErrorBoundary>
     </ToastProvider>
   );
 }
